@@ -54,3 +54,7 @@ Release 2.2.2 (2026-10-28) corrects premature closure of incomplete
 FOLLOW_UP failures and rechecks matching historical attempts. It preserves
 existing canonical payments while independently verifying those references,
 with bounded retries and staff review. These are maintained-fork changes.
+
+Unreleased maintenance (implemented 2026-12-29) explains unauthenticated payment
+failures to customers, retains their stated reason as unverified staff evidence,
+and restructures the order panel. These are maintained-fork changes.

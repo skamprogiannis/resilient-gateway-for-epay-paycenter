@@ -68,7 +68,7 @@ The queue uses the native admin wrapper, category views, search, bulk controls a
 
 At the native breakpoint (782px), category links give way to a labeled full-width select. Search stays in normal flow, bulk controls wrap, and each case becomes a two-column grid: a selection rail (36px) and a flexible content column. Keep the visible select-all label. Long references wrap without truncation.
 
-The order panel uses a definition list with a label column (120–180px) and flexible values. It becomes one column at the same breakpoint. Preserve WordPress's larger mobile controls; both ordinary and small buttons inherit its minimum height (40px).
+The order panel opens each attempt with a native inline notice stating the outcome and next step. The reference and AdminTool actions share a wrapping row, followed by a definition list in columns of at least (220px). The list becomes one column at the same breakpoint. Preserve WordPress's larger mobile controls; both ordinary and small buttons inherit its minimum height (40px).
 
 ## Elevation & Depth
 

@@ -774,10 +774,6 @@ msgstr ""
 msgid "No ePay attempts recorded for this order."
 msgstr ""
 
-#: includes/class-epay-paycenter-order-admin.php:67
-msgid "Stored payment evidence, not a live bank check. AdminTool may require sign-in."
-msgstr ""
-
 #: includes/class-epay-paycenter-order-admin.php:70
 msgid "Earlier attempts"
 msgstr ""
@@ -785,14 +781,6 @@ msgstr ""
 #: includes/class-epay-paycenter-order-admin.php:88
 #: includes/class-epay-paycenter-order-admin.php:133
 msgid "Not recorded"
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:92
-msgid "Recorded paid reference"
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:96
-msgid "Attempt issued (UTC)"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:97
@@ -807,18 +795,6 @@ msgstr ""
 msgid "Card"
 msgstr ""
 
-#: includes/class-epay-paycenter-order-admin.php:99
-msgid "Recorded bank response"
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:100
-msgid "Recovery state"
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:101
-msgid "Last bank check (UTC)"
-msgstr ""
-
 #: includes/class-epay-paycenter-order-admin.php:109
 msgid "View transaction"
 msgstr ""
@@ -828,36 +804,12 @@ msgstr ""
 msgid "Open AdminTool"
 msgstr ""
 
-#: includes/class-epay-paycenter-order-admin.php:113
-msgid "Copy the reference and paste it into AdminTool’s transaction search."
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:125
-msgid "Not scheduled"
-msgstr ""
-
 #: includes/class-epay-paycenter-order-admin.php:126
 msgid "Awaiting bank result"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:127
 msgid "Check problem"
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:128
-msgid "No final bank result"
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:129
-msgid "Bank confirmed payment"
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:130
-msgid "Bank declined payment"
-msgstr ""
-
-#: includes/class-epay-paycenter-order-admin.php:131
-msgid "Payment recorded locally"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:142
@@ -1326,4 +1278,130 @@ msgstr ""
 
 #: templates/redirect-form.php:33
 msgid "Cancel and return to checkout"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-notices.php:47
+msgid "We have not received confirmation of your payment, and your order is not complete. If you see a charge, contact us before paying again."
+msgstr ""
+
+#. translators: 1: number of automatic checks, 2: local date and time.
+#: includes/class-epay-paycenter-order-admin.php:109
+#, php-format
+msgid "%1$d, last on %2$s"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:112
+msgid "Sent to ePay"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:115
+msgid "Verified ePay result"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:119
+msgid "Unverified ePay message"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:116
+msgid "Automatic checks"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:143
+msgid "Payment confirmed"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:143
+msgid "Payment confirmed, needs review"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:144
+msgid "Recorded paid reference for this order."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:144
+msgid "ePay confirmed this payment."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:157
+msgid "Payment declined"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:158
+msgid "ePay confirmed that this attempt was declined."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:161
+msgid "Check AdminTool before treating the order as paid or unpaid."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:166
+msgid "The last automatic check did not return a usable result."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:172
+msgid "Payment not confirmed: failure reported"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:179
+msgid "Payment not confirmed"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:180
+msgid "Automatic checks ended without a final result."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:194
+msgid "No automatic check is scheduled."
+msgstr ""
+
+#. translators: %s: start date in AdminTool's day/month/year format.
+#: includes/class-epay-paycenter-order-admin.php:208
+#, php-format
+msgid "Sign in to AdminTool, set the start date to %s and search for the reference."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:209
+msgid "Sign in to AdminTool and search for the reference."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:210
+msgid "Failed 3D Secure checks are listed under error management (Διαχείριση Σφαλμάτων)."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:306
+msgid "Mark reviewed after checking. This only removes the case from ePay reviews; it does not change the payment or order."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:145
+msgid "Payment confirmed, order not updated"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:146
+msgid "ePay confirmed this payment, but the order update failed. Check the gateway log and order status."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:169
+msgid "Order marked as paid"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:170
+msgid "No confirmed ePay payment is stored for this attempt."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:186
+msgid "Payment not confirmed: unverified message received"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:187
+msgid "The customer came back with a message that ePay did not sign, so it is not proof."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php:194
+msgid "ePay has not returned a final result. Automatic checks are continuing."
+msgstr ""
+
+#. translators: %s: local date and time.
+#: includes/class-epay-paycenter-order-admin.php:221
+#, php-format
+msgid "next on %s"
 msgstr ""

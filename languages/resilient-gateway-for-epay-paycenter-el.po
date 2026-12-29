@@ -1203,20 +1203,11 @@ msgstr "Πληρωμή ePay"
 msgid "No ePay attempts recorded for this order."
 msgstr "Δεν έχουν καταγραφεί προσπάθειες ePay για αυτή την παραγγελία."
 
-msgid "Stored payment evidence, not a live bank check. AdminTool may require sign-in."
-msgstr "Αποθηκευμένα στοιχεία πληρωμής, όχι ζωντανός έλεγχος τράπεζας. Το AdminTool ενδέχεται να απαιτεί σύνδεση."
-
 msgid "Earlier attempts"
 msgstr "Προηγούμενες προσπάθειες"
 
 msgid "Not recorded"
 msgstr "Δεν έχει καταγραφεί"
-
-msgid "Recorded paid reference"
-msgstr "Κωδικός αναφοράς καταγεγραμμένης πληρωμής"
-
-msgid "Attempt issued (UTC)"
-msgstr "Έναρξη προσπάθειας (UTC)"
 
 msgid "Attempt amount"
 msgstr "Ποσό προσπάθειας"
@@ -1227,26 +1218,11 @@ msgstr "Μέθοδος πληρωμής"
 msgid "Card"
 msgstr "Κάρτα"
 
-msgid "Recorded bank response"
-msgstr "Καταγεγραμμένη απάντηση τράπεζας"
-
-msgid "Recovery state"
-msgstr "Κατάσταση ανάκτησης"
-
-msgid "Last bank check (UTC)"
-msgstr "Τελευταίος έλεγχος τράπεζας (UTC)"
-
 msgid "View transaction"
 msgstr "Προβολή συναλλαγής"
 
-msgid "Copy the reference and paste it into AdminTool’s transaction search."
-msgstr "Αντιγράψτε τον κωδικό αναφοράς και επικολλήστε τον στην αναζήτηση συναλλαγών του AdminTool."
-
 msgid "Payment reviews"
 msgstr "Έλεγχοι πληρωμών"
-
-msgid "Not scheduled"
-msgstr "Δεν έχει προγραμματιστεί"
 
 msgid "Awaiting bank result"
 msgstr "Αναμονή αποτελέσματος τράπεζας"
@@ -1254,17 +1230,101 @@ msgstr "Αναμονή αποτελέσματος τράπεζας"
 msgid "Check problem"
 msgstr "Πρόβλημα ελέγχου"
 
-msgid "No final bank result"
-msgstr "Χωρίς τελικό αποτέλεσμα τράπεζας"
-
-msgid "Bank confirmed payment"
-msgstr "Η τράπεζα επιβεβαίωσε την πληρωμή"
-
-msgid "Bank declined payment"
-msgstr "Η τράπεζα απέρριψε την πληρωμή"
-
-msgid "Payment recorded locally"
-msgstr "Η πληρωμή καταγράφηκε τοπικά"
-
 msgid "Review category"
 msgstr "Κατηγορία ελέγχου"
+
+msgid "We have not received confirmation of your payment, and your order is not complete. If you see a charge, contact us before paying again."
+msgstr "Δεν έχουμε λάβει επιβεβαίωση της πληρωμής σας και η παραγγελία δεν έχει ολοκληρωθεί. Αν βλέπετε χρέωση, επικοινωνήστε μαζί μας πριν πληρώσετε ξανά."
+
+#. translators: 1: number of automatic checks, 2: local date and time.
+#, php-format
+msgid "%1$d, last on %2$s"
+msgstr "%1$d, τελευταίος στις %2$s"
+
+msgid "Sent to ePay"
+msgstr "Αποστολή στην ePay"
+
+msgid "Verified ePay result"
+msgstr "Επαληθευμένο αποτέλεσμα ePay"
+
+msgid "Unverified ePay message"
+msgstr "Μη επαληθευμένο μήνυμα ePay"
+
+msgid "Automatic checks"
+msgstr "Αυτόματοι έλεγχοι"
+
+msgid "Payment confirmed"
+msgstr "Η πληρωμή επιβεβαιώθηκε"
+
+msgid "Payment confirmed, needs review"
+msgstr "Η πληρωμή επιβεβαιώθηκε, χρειάζεται έλεγχος"
+
+msgid "Recorded paid reference for this order."
+msgstr "Καταγεγραμμένος κωδικός αναφοράς πληρωμής για αυτή την παραγγελία."
+
+msgid "ePay confirmed this payment."
+msgstr "Η ePay επιβεβαίωσε αυτή την πληρωμή."
+
+msgid "Payment declined"
+msgstr "Η πληρωμή απορρίφθηκε"
+
+msgid "ePay confirmed that this attempt was declined."
+msgstr "Η ePay επιβεβαίωσε ότι αυτή η προσπάθεια απορρίφθηκε."
+
+msgid "Check AdminTool before treating the order as paid or unpaid."
+msgstr "Ελέγξτε το AdminTool πριν θεωρήσετε την παραγγελία πληρωμένη ή απλήρωτη."
+
+msgid "The last automatic check did not return a usable result."
+msgstr "Ο τελευταίος αυτόματος έλεγχος δεν επέστρεψε αξιοποιήσιμο αποτέλεσμα."
+
+msgid "Payment not confirmed: failure reported"
+msgstr "Μη επιβεβαιωμένη πληρωμή: αναφέρθηκε αποτυχία"
+
+msgid "Payment not confirmed"
+msgstr "Μη επιβεβαιωμένη πληρωμή"
+
+msgid "Automatic checks ended without a final result."
+msgstr "Οι αυτόματοι έλεγχοι ολοκληρώθηκαν χωρίς τελικό αποτέλεσμα."
+
+msgid "No automatic check is scheduled."
+msgstr "Δεν έχει προγραμματιστεί αυτόματος έλεγχος."
+
+#. translators: %s: start date in AdminTool's day/month/year format.
+#, php-format
+msgid "Sign in to AdminTool, set the start date to %s and search for the reference."
+msgstr "Συνδεθείτε στο AdminTool, ορίστε ημερομηνία έναρξης %s και αναζητήστε τον κωδικό αναφοράς."
+
+msgid "Sign in to AdminTool and search for the reference."
+msgstr "Συνδεθείτε στο AdminTool και αναζητήστε τον κωδικό αναφοράς."
+
+msgid "Failed 3D Secure checks are listed under error management (Διαχείριση Σφαλμάτων)."
+msgstr "Οι αποτυχημένοι έλεγχοι 3D Secure εμφανίζονται στη Διαχείριση Σφαλμάτων."
+
+msgid "Mark reviewed after checking. This only removes the case from ePay reviews; it does not change the payment or order."
+msgstr "Σημειώστε το ως ελεγμένο μετά τον έλεγχο. Αφαιρείται μόνο από τους ελέγχους ePay, χωρίς αλλαγή στην πληρωμή ή στην παραγγελία."
+
+msgid "Payment confirmed, order not updated"
+msgstr "Η πληρωμή επιβεβαιώθηκε, η παραγγελία δεν ενημερώθηκε"
+
+msgid "ePay confirmed this payment, but the order update failed. Check the gateway log and order status."
+msgstr "Η ePay επιβεβαίωσε την πληρωμή, αλλά η ενημέρωση της παραγγελίας απέτυχε. Ελέγξτε το αρχείο καταγραφής και την κατάσταση της παραγγελίας."
+
+msgid "Order marked as paid"
+msgstr "Η παραγγελία έχει σημειωθεί ως πληρωμένη"
+
+msgid "No confirmed ePay payment is stored for this attempt."
+msgstr "Δεν υπάρχει αποθηκευμένη επιβεβαίωση πληρωμής από την ePay για αυτή την προσπάθεια."
+
+msgid "Payment not confirmed: unverified message received"
+msgstr "Μη επιβεβαιωμένη πληρωμή: ελήφθη μη επαληθευμένο μήνυμα"
+
+msgid "The customer came back with a message that ePay did not sign, so it is not proof."
+msgstr "Κατά την επιστροφή του πελάτη λήφθηκε μήνυμα χωρίς υπογραφή της ePay, οπότε δεν αποτελεί απόδειξη."
+
+msgid "ePay has not returned a final result. Automatic checks are continuing."
+msgstr "Η ePay δεν έχει επιστρέψει τελικό αποτέλεσμα. Οι αυτόματοι έλεγχοι συνεχίζονται."
+
+#. translators: %s: local date and time.
+#, php-format
+msgid "next on %s"
+msgstr "επόμενος στις %s"

@@ -88,7 +88,9 @@ Every callback that changes an order requires a valid HashKey, including a
 decline. Paycenter can omit HashKey on documented declines; those responses
 leave the order unchanged because a MerchantReference identifies an attempt
 but does not authenticate its result. Use verified `FOLLOW_UP` recovery or
-the AdminTool to resolve the payment. An optional IP allowlist is defense in
+the AdminTool to resolve the payment. When HashKey is absent, bounded result
+codes and descriptions from the first such response are stored under a separate unverified key for staff.
+They never decide payment, order state or a transaction link. An optional IP allowlist is defense in
 depth and does not replace signature verification.
 
 Successful callbacks are idempotent. A response for an already-paid order does
@@ -104,8 +106,11 @@ requests outside this lock, then rereads the order and unresolved attempts
 before applying results. A response already superseded by a completed callback
 cannot demote that payment. Lock contention is retryable; it is not a decline.
 
+An unauthenticated failure for a known attempt of an unpaid order adds a fixed flag to that URL.
+The flag shows generic guidance and carries no order identity.
+
 An invalid signature or missing matching TranTicket leaves order status and
-metadata unchanged and returns only a generic checkout URL, without the order
+payment metadata unchanged and returns only a generic checkout URL, without the order
 access key. This also applies to replays after one-time secrets have been
 cleared; knowledge of a MerchantReference alone never authorizes order access.
 Authenticated declines become failed and return the

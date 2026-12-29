@@ -236,8 +236,11 @@ require individual review. Saved cases remain in Reviewed cases. The review
 page also supports normal form submission when JavaScript is unavailable.
 An existing staff acknowledgement remains preserved if the same case is rechecked.
 
-Each order's ePay payment panel shows its latest attempt, expandable earlier
-references, and locally recorded bank evidence. Copy reference works without
+Each order's ePay payment panel leads with the payment outcome and next step,
+then shows the latest attempt, expandable earlier references, and locally
+recorded bank evidence in the shop's timezone. When ePay returns a failure
+without a signature, the panel shows its reason as unverified and the customer
+is told that the payment is not confirmed. Neither changes the order. Copy reference works without
 saving the order. View transaction is available only for a known payment method
 and an appropriate stored AdminTool transaction ID. IRIS callback IDs are not
 AdminTool IDs; a compatible FOLLOW_UP record is needed for an IRIS detail link.

@@ -77,13 +77,42 @@
 .epay-order-payment .epay-attempt:last-child {
 	border-bottom: 0;
 }
+.epay-order-payment .epay-attempt:first-child {
+	padding-top: 0;
+}
+.epay-order-payment .epay-outcome {
+	margin: 0 0 12px;
+}
+.epay-order-payment .epay-outcome p {
+	max-width: 70ch;
+	margin: 6px 0;
+}
+.epay-attempt-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 6px 16px;
+}
+.epay-attempt-actions .epay-reference {
+	margin: 0;
+}
+.epay-attempt-actions + .description {
+	max-width: 70ch;
+	margin: 8px 0 0;
+}
+.epay-attempt-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
 .epay-order-payment dl {
 	display: grid;
-	grid-template-columns: minmax(120px, 180px) 1fr;
-	gap: 6px 16px;
-	margin: 12px 0;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px 16px;
+	margin: 16px 0 6px;
 }
 .epay-order-payment dt {
+	margin-bottom: 2px;
 	font-weight: 600;
 }
 .epay-order-payment dd {
@@ -91,10 +120,21 @@
 	overflow-wrap: anywhere;
 }
 .epay-order-reviews {
-	margin-top: 20px;
+	padding: 12px 0;
 }
-.epay-order-reviews .epay-review-row {
-	margin: 16px 0;
+.epay-order-reviews h3 {
+	margin: 0 0 8px;
+}
+.epay-order-reviews .epay-review-row p {
+	max-width: 70ch;
+	margin: 0 0 8px;
+}
+.epay-order-reviews .epay-review-row + .epay-review-row {
+	margin-top: 16px;
+}
+.epay-order-payment details {
+	padding-top: 12px;
+	border-top: 1px solid #dcdcde;
 }
 @media screen and (max-width: 782px) {
 	.epay-review-filters {
@@ -165,9 +205,5 @@
 	}
 	.epay-order-payment dl {
 		grid-template-columns: 1fr;
-		gap: 4px;
-	}
-	.epay-order-payment dd {
-		margin-bottom: 8px;
 	}
 }

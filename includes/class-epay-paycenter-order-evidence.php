@@ -10,12 +10,75 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Binds transaction identifiers to their attempt and source before linking out.
  *
- * @phpstan-type OrderEvidence array{reference:string, issued_at:string, amount:string, currency_code:int, bank_status:string, response_code:string, method:string, last_checked:string, recovery_state:string, detail_url:string, search_url:string, settled:bool}
+ * @phpstan-type OrderEvidence array{reference:string, issued_at:string, amount:string, currency_code:int, bank_status:string, response_code:string, method:string, last_checked:string, recovery_state:string, checks:int|null, next_check:string, detail_url:string, search_url:string, settled:bool, unverified:UnverifiedEvidence|null}
  * @phpstan-type CallbackEvidence array{bank_status:string, response_code:string, method:string, transaction_id:string}
+ * @phpstan-type UnverifiedEvidence array{result_code:string, result_description:string, response_code:string, response_description:string, status_flag:string, auth_status:string}
  */
 final class Epay_Paycenter_Order_Evidence {
 
 	private const CALLBACK_META_PREFIX = '_epay_callback_evidence_';
+
+	/** Unsigned claims never share a key with authenticated evidence. */
+	private const UNVERIFIED_META_PREFIX = '_epay_unverified_callback_';
+
+	/** Callback fields kept from an unsigned failure, by stored name. */
+	private const UNVERIFIED_FIELDS = array(
+		'result_code'          => 'ResultCode',
+		'result_description'   => 'ResultDescription',
+		'response_code'        => 'ResponseCode',
+		'response_description' => 'ResponseDescription',
+		'status_flag'          => 'StatusFlag',
+		'auth_status'          => 'AuthStatus',
+	);
+
+	/**
+	 * Keep the first unsigned reason given for an attempt.
+	 *
+	 * Anyone holding an open reference can send these values. They are display
+	 * only and must never decide payment, order state or a transaction link.
+	 * Later claims are ignored: under HPOS each metadata write saves the order,
+	 * and repeated writes would postpone WooCommerce's unpaid-order timer.
+	 *
+	 * @param WC_Order             $order Order owning the open reference.
+	 * @param string               $reference Matched open reference.
+	 * @param array<string,string> $params Raw callback fields.
+	 * @return UnverifiedEvidence|null Bounded values, or null if nothing was stored.
+	 */
+	public static function record_unverified( WC_Order $order, string $reference, array $params ): ?array {
+		if ( null !== self::unverified( $order, $reference ) ) {
+			return null;
+		}
+		$claims = array();
+		foreach ( self::UNVERIFIED_FIELDS as $name => $field ) {
+			$value           = Epay_Paycenter_Logger::redact( sanitize_text_field( $params[ $field ] ?? '' ) );
+			$claims[ $name ] = wp_html_excerpt( is_string( $value ) ? $value : '', 200 );
+		}
+		if ( '' === implode( '', $claims ) ) {
+			return null;
+		}
+		$order->update_meta_data( self::UNVERIFIED_META_PREFIX . $reference, $claims );
+		$order->save_meta_data();
+		return $claims;
+	}
+
+	/**
+	 * Read an unsigned failure's stated reason.
+	 *
+	 * @param WC_Order $order Current order.
+	 * @param string   $reference Attempt reference.
+	 * @return UnverifiedEvidence|null
+	 */
+	private static function unverified( WC_Order $order, string $reference ): ?array {
+		$stored = $order->get_meta( self::UNVERIFIED_META_PREFIX . $reference, true );
+		if ( ! is_array( $stored ) ) {
+			return null;
+		}
+		$claims = array();
+		foreach ( array_keys( self::UNVERIFIED_FIELDS ) as $name ) {
+			$claims[ $name ] = isset( $stored[ $name ] ) && is_string( $stored[ $name ] ) ? $stored[ $name ] : '';
+		}
+		return $claims;
+	}
 
 	/**
 	 * Bind display fields to one authenticated callback, not the latest receipt.
@@ -117,7 +180,7 @@ final class Epay_Paycenter_Order_Evidence {
 	public static function for_order( WC_Order $order ): array {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT merchant_reference, created_at, amount, currency_code, follow_up_state, resolution_source, last_checked_at, follow_up_result_code, follow_up_response_code, follow_up_status_flag, follow_up_transaction_id, follow_up_payment_method FROM %i WHERE order_id = %d ORDER BY id DESC', $wpdb->prefix . 'epay_paycenter_tickets', $order->get_id() ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT merchant_reference, created_at, amount, currency_code, follow_up_state, resolution_source, last_checked_at, next_check_at, follow_up_attempts, follow_up_result_code, follow_up_response_code, follow_up_status_flag, follow_up_transaction_id, follow_up_payment_method FROM %i WHERE order_id = %d ORDER BY id DESC', $wpdb->prefix . 'epay_paycenter_tickets', $order->get_id() ), ARRAY_A );
 		if ( '' !== $wpdb->last_error || ! is_array( $rows ) ) {
 			throw new RuntimeException( 'Could not read order payment evidence.' );
 		}
@@ -181,9 +244,12 @@ final class Epay_Paycenter_Order_Evidence {
 				'method'         => $method,
 				'last_checked'   => (string) ( $row['last_checked_at'] ?? '' ),
 				'recovery_state' => (string) ( $row['follow_up_state'] ?? '' ),
+				'checks'         => isset( $row['follow_up_attempts'] ) ? (int) $row['follow_up_attempts'] : null,
+				'next_check'     => Epay_Paycenter_Reconciliation::is_enabled() ? (string) ( $row['next_check_at'] ?? '' ) : '',
 				'detail_url'     => $detail_url,
 				'search_url'     => $search_url,
 				'settled'        => '' !== $settled && hash_equals( $settled, $reference ),
+				'unverified'     => self::unverified( $order, $reference ),
 			);
 		}
 		return $result;

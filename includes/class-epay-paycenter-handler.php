@@ -320,14 +320,20 @@ class Epay_Paycenter_Handler {
 			// persisting its fields or changing any local state. Unsigned
 			// declines remain unchanged for reconciliation to resolve.
 			if ( true !== $this->verify_nonsuccess_signature( $order, $params, $tran_ticket ) ) {
-				Epay_Paycenter_Logger::error(
-					'Non-success callback could not be authenticated; order state left unchanged.',
-					array(
-						'order_id'          => $order_id,
-						'claimed_reference' => $claimed_reference,
-					)
+				$context = array(
+					'order_id'          => $order_id,
+					'claimed_reference' => $claimed_reference,
 				);
-				return wc_get_checkout_url();
+				// Paycenter can omit HashKey on failures. Keep its stated reason for
+				// staff, apart from authenticated evidence; a wrong HashKey keeps nothing.
+				if ( '' === $params['HashKey'] ) {
+					$unverified = Epay_Paycenter_Order_Evidence::record_unverified( $order, $received_reference, $params );
+					if ( null !== $unverified ) {
+						$context['unverified'] = $unverified;
+					}
+				}
+				Epay_Paycenter_Logger::error( 'Non-success callback could not be authenticated; order state left unchanged.', $context );
+				return Epay_Paycenter_Order_Notices::unconfirmed_return_url();
 			}
 
 			$params = $this->sanitize_callback_params( $params );

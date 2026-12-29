@@ -3,6 +3,16 @@
 Notable changes to Resilient Gateway for ePay Paycenter are recorded here.
 Release artifacts and checksums belong in GitHub Releases.
 
+## Unreleased
+
+- Tell customers that a payment is unconfirmed when Paycenter returns a failure
+  that cannot be authenticated. The return link carries no order data or key.
+- Keep an unsigned failure's stated reason in the gateway log and order panel,
+  labelled unverified and separate from authenticated evidence. It never changes
+  payment, order or stock state.
+- Lead the order panel with the payment outcome and next step, show times in the
+  shop's timezone, and give the AdminTool search its start date.
+
 ## 2.2.2 — 2026-10-28
 
 - Keep FOLLOW_UP failures with missing or blank response codes retryable,

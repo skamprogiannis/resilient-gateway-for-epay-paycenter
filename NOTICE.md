@@ -74,6 +74,10 @@ payment evidence and staff acknowledgements while detecting additional confirmed
 payments. Retry windows, stock holds and callback authentication remain bounded
 by the existing recovery policy.
 
+On 2026-12-29 the fork contributors added customer guidance and unverified staff
+evidence for payment failures that cannot be authenticated, and restructured the
+order payment panel. Authenticated evidence and payment decisions are unchanged.
+
 ## Trademarks and services
 
 “ePay”, “Paycenter”, and “Piraeus Bank” are trademarks of Piraeus Bank S.A.

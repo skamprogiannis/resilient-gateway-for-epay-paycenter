@@ -746,6 +746,113 @@ test('@callback unsigned decline cannot mutate the order', async ({ request }) =
   });
 });
 
+for (const layout of ['classic', 'blocks']) {
+  for (const lostSession of [false, true]) {
+    test(`@callback @unsigned-failure ${layout} checkout explains an unconfirmed payment once, lost session ${lostSession}`, async ({ page, request, context }) => {
+      const fixture = await setFixture(request, 'checkout-layout', { layout });
+      try {
+        await page.goto(fixture.add_to_cart_url);
+        const order = await createOrder(request);
+        const attempt = await issueAttempt(request, order);
+        const before = await readOrder(request, order.order_id);
+        const response = await sendCallback(page.request, CANONICAL_CALLBACK, callbackPayload(order.order_id, attempt.MerchantReference, {
+          ResultCode: '981', ResultDescription: 'Synthetic failure', ResponseCode: '', ResponseDescription: '', StatusFlag: '', HashKey: '',
+        }));
+        expect(response.status()).toBe(302);
+        const destination = new URL(response.headers().location);
+        expect([...destination.searchParams.entries()]).toEqual([['epay_unconfirmed', '1']]);
+        if (lostSession) await context.clearCookies();
+        await page.goto(destination.href);
+        expect(page.url()).not.toContain('epay_unconfirmed');
+        const notice = page.getByText(/We have not received confirmation of your payment, and your order is not complete\. If you see a charge, contact us before paying again\./);
+        await expect(notice).toHaveCount(1);
+        await expect(notice).toBeVisible();
+        if (process.env.EPAY_TEST_CAPTURE_UI) await page.screenshot({ path: test.info().outputPath('unsigned-failure.png'), fullPage: true });
+        await page.reload();
+        await expect(notice).toHaveCount(0);
+        expect(await readOrder(request, order.order_id)).toEqual(before);
+      } finally {
+        await setFixture(request, 'checkout-layout', { layout: 'restore' });
+      }
+    });
+  }
+}
+
+test('@callback @unsigned-failure @review the order panel keeps an unsigned reason apart from verified evidence', async ({ page, request }) => {
+  const order = await createOrder(request);
+  const attempt = await issueAttempt(request, order);
+  const before = await readOrder(request, order.order_id);
+  const failure = { ResultDescription: 'Synthetic <b>3D</b> failure 4111 1111 1111 1111', ResponseCode: '', ResponseDescription: '', StatusFlag: '', AuthStatus: '04' };
+  await loginAsLocalAdmin(page);
+  const panel = page.locator('#epay-order-payment');
+  const field = label => panel.locator('dt').filter({ hasText: label }).locator('+ dd');
+
+  // A wrong signature is tampering, not a missing HashKey; keep nothing from it.
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(order.order_id, attempt.MerchantReference, { ...failure, ResultCode: '666', HashKey: 'F'.repeat(64) }));
+  await page.goto(`/wp-admin/post.php?post=${order.order_id}&action=edit`);
+  await expect(field('Unverified ePay message')).toHaveCount(0);
+
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(order.order_id, attempt.MerchantReference, { ...failure, ResultCode: '981', HashKey: '' }));
+  // Only the first claim is kept, so repeats cannot keep rewriting the order.
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(order.order_id, attempt.MerchantReference, { ...failure, ResultCode: '777', HashKey: '' }));
+  expect(await readOrder(request, order.order_id)).toEqual(before);
+  await page.reload();
+  await expect(panel).toContainText('Payment not confirmed: failure reported');
+  await expect(field('Verified ePay result')).toHaveText('Not recorded');
+  await expect(field('Unverified ePay message')).toHaveText('Synthetic 3D failure ***REDACTED*** · ResultCode 981 · AuthStatus 04');
+  await expect(panel.getByRole('link', { name: 'View transaction' })).toHaveCount(0);
+
+  if (process.env.EPAY_TEST_CAPTURE_UI) {
+    for (const locale of ['el', 'en_US']) {
+      await page.setExtraHTTPHeaders({ 'X-Epay-Test': 'epay-qualification', 'X-Epay-Test-Locale': locale });
+      for (const [name, width] of [['desktop', 1280], ['mobile', 390]]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.reload();
+        expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+        await panel.screenshot({ path: `.impeccable/review/order-panel-unsigned-${name}-${locale}.png` });
+      }
+    }
+  }
+
+  // A later signed approval decides the outcome; the earlier claim cannot.
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(order.order_id, attempt.MerchantReference));
+  expect((await readOrder(request, order.order_id)).status).toBe('processing');
+  await page.reload();
+  await expect(panel).toContainText('Payment confirmed');
+  await expect(panel).not.toContainText('Payment not confirmed');
+  await expect(field('Verified ePay result')).toHaveText('Success / 0');
+});
+
+test('@callback @order-outcome @review signed results outrank a later unsigned message in the order panel', async ({ page, request }) => {
+  await loginAsLocalAdmin(page);
+  const outcome = page.locator('#epay-order-payment .epay-outcome');
+  const unsigned = { StatusFlag: 'Failure', ResultCode: '981', ResponseCode: '', HashKey: '' };
+  const open = order => page.goto(`/wp-admin/post.php?post=${order.order_id}&action=edit`);
+
+  const pending = await createOrder(request);
+  const transfer = await issueAttempt(request, pending);
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(pending.order_id, transfer.MerchantReference, { StatusFlag: 'Failure', ResponseCode: '09', PaymentMethod: 'IRIS' }));
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(pending.order_id, transfer.MerchantReference, unsigned));
+  expect((await readOrder(request, pending.order_id)).status).toBe('on-hold');
+  await open(pending);
+  await expect(outcome).not.toContainText('failure reported');
+  await expect(outcome).not.toContainText('declined');
+
+  const declined = await createOrder(request);
+  const attempt = await issueAttempt(request, declined);
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(declined.order_id, attempt.MerchantReference, { StatusFlag: 'Failure', ResponseCode: '05' }));
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(declined.order_id, attempt.MerchantReference, unsigned));
+  await open(declined);
+  await expect(outcome).toContainText('Payment declined');
+
+  // An unsigned message without a failure must not be described as one.
+  const unclear = await createOrder(request);
+  const claim = await issueAttempt(request, unclear);
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(unclear.order_id, claim.MerchantReference, { StatusFlag: 'Pending', ResultCode: '0', ResponseCode: '', HashKey: '' }));
+  await open(unclear);
+  await expect(outcome).toContainText('unverified message received');
+});
+
 test('@callback invalid signed decline leaves order and ticket pending', async ({ request }) => {
   const order = await createOrder(request);
   const attempt = await issueAttempt(request, order);
@@ -949,6 +1056,9 @@ test('@locale Greek cancellation guidance is delivered once', async ({ page, req
     });
     await page.goto(response.headers().location);
     await expect(page.getByText('Ακυρώσατε τη διαδικασία πληρωμής. Αν βλέπετε χρέωση στην τράπεζά σας, επικοινωνήστε μαζί μας πριν πληρώσετε ξανά.', { exact: true })).toHaveCount(1);
+    await page.context().setExtraHTTPHeaders({ 'X-Epay-Test': 'epay-qualification', 'X-Epay-Test-Locale': 'el' });
+    await page.goto('/checkout/?epay_unconfirmed=1');
+    await expect(page.getByText('Δεν έχουμε λάβει επιβεβαίωση της πληρωμής σας και η παραγγελία δεν έχει ολοκληρωθεί. Αν βλέπετε χρέωση, επικοινωνήστε μαζί μας πριν πληρώσετε ξανά.', { exact: true })).toHaveCount(1);
   } finally {
     await setFixture(request, 'checkout-layout', { layout: 'restore' });
   }
@@ -1623,7 +1733,7 @@ test('@followup @incomplete-failure @review incomplete results exhaust bounded c
   await page.goto(`/wp-admin/post.php?post=${order.order_id}&action=edit`);
   const panel = page.locator('#epay-order-payment');
   await expect(panel).toContainText('Check problem');
-  await expect(panel).not.toContainText('Bank declined payment');
+  await expect(panel).not.toContainText('Payment declined');
   await setFixture(request, `follow-up/age-attempt/${order.order_id}`, { age_seconds: 49 * 3600 });
   const retry = await runWindowWorker(request, order);
   expect(retry.epay.follow_up[attempt.MerchantReference]).toMatchObject({ state: 'query_error', attempts: 2, resolved_at: null });
@@ -1768,7 +1878,7 @@ test('@followup keeps a transport failure retryable and later recovers the payme
   });
 });
 
-test('@followup retries when WooCommerce cannot persist the paid transition', async ({ request }) => {
+test('@followup @order-outcome retries when WooCommerce cannot persist the paid transition', async ({ page, request }) => {
   const verificationOrder = await createOrder(request);
   await issueAttempt(request, verificationOrder);
   await verifyAndEnableFollowUp(request, verificationOrder);
@@ -1783,6 +1893,12 @@ test('@followup retries when WooCommerce cannot persist the paid transition', as
   expect(failedSettlement.order.status).toBe('pending');
   expect(failedSettlement.order.epay.has_open_ticket_secrets).toBe(true);
   expect(failedSettlement.order.epay.follow_up[attempt.MerchantReference].state).toBe('paid_unsettled');
+
+  // Verified approval outranks an unsigned failure in the order panel.
+  await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(order.order_id, attempt.MerchantReference, { StatusFlag: 'Failure', ResponseCode: '', HashKey: '' }));
+  await loginAsLocalAdmin(page);
+  await page.goto(`/wp-admin/post.php?post=${order.order_id}&action=edit`);
+  await expect(page.locator('#epay-order-payment .epay-outcome')).toContainText('Payment confirmed, order not updated');
 
   const recovered = await setFixture(request, `follow-up/run/${order.order_id}`, {});
   expect(recovered.result).toMatchObject({ paid: 1, settlement_errors: 0 });
@@ -1939,7 +2055,7 @@ test('@review @order-evidence @attempt-evidence a retry never inherits another a
   const panel = page.locator('#epay-order-payment');
   const pending = panel.locator('.epay-attempt').filter({ hasText: latest.MerchantReference });
   const declined = panel.locator('.epay-attempt').filter({ hasText: earlier.MerchantReference });
-  await expect(pending.locator('dt').filter({ hasText: 'Recorded bank response' }).locator('+ dd')).toHaveText('Not recorded');
+  await expect(pending.locator('dt').filter({ hasText: 'Verified ePay result' }).locator('+ dd')).toHaveText('Not recorded');
   await expect(pending.getByRole('link', { name: 'View transaction' })).toHaveCount(0);
   await panel.getByText('Earlier attempts', { exact: false }).click();
   await expect(declined).toContainText('Failure / 05');
@@ -1962,7 +2078,7 @@ test('@review @order-evidence @legacy-evidence the first post-upgrade retry reta
   const latest = await issueAttempt(request, order);
   await page.reload();
   const pending = panel.locator('.epay-attempt').filter({ hasText: latest.MerchantReference });
-  await expect(pending.locator('dt').filter({ hasText: 'Recorded bank response' }).locator('+ dd')).toHaveText('Not recorded');
+  await expect(pending.locator('dt').filter({ hasText: 'Verified ePay result' }).locator('+ dd')).toHaveText('Not recorded');
   await panel.getByText('Earlier attempts', { exact: false }).click();
   const declined = panel.locator('.epay-attempt').filter({ hasText: earlier.MerchantReference });
   await expect(declined).toContainText('Failure / 05');
@@ -2006,7 +2122,8 @@ test('@review @order-evidence order panel preserves retry references and links o
   await expect(panel).toBeVisible();
   await expect(panel.locator('.epay-attempt').first()).toContainText(latest.MerchantReference);
   await expect(panel.locator('.epay-attempt').first().getByRole('link', { name: 'View transaction' })).toHaveCount(0);
-  await panel.getByText('Earlier attempts', { exact: false }).click();
+  // A newer attempt without a result must not make the paid order look unpaid.
+  await expect(panel.locator('.epay-attempt').first()).toContainText('Order marked as paid');
   const paid = panel.locator('.epay-attempt').filter({ hasText: earlier.MerchantReference });
   await expect(paid).toContainText('Recorded paid reference');
   await expect(paid.getByRole('link', { name: 'View transaction', exact: true })).toHaveAttribute('href', `https://paycenter.piraeusbank.gr/AdminTool/AdminToolDetails.aspx?id=2&mid=-1&ias=1&tid=9${order.order_id}&aa=1`);

@@ -33,8 +33,31 @@ final class Epay_Paycenter_Order_Notices {
 		);
 	}
 
+	/**
+	 * Return an unauthenticated failure without exposing its order or key.
+	 *
+	 * The flag selects fixed guidance only, so a forged link reveals nothing.
+	 */
+	public static function unconfirmed_return_url(): string {
+		return add_query_arg( 'epay_unconfirmed', '1', wc_get_checkout_url() );
+	}
+
+	/** Explain an unconfirmed payment on the page the customer returns to. */
+	private static function unconfirmed_return(): void {
+		$message = __( 'We have not received confirmation of your payment, and your order is not complete. If you see a charge, contact us before paying again.', 'resilient-gateway-for-epay-paycenter' );
+		if ( ! wc_has_notice( $message, 'error' ) ) {
+			wc_add_notice( $message, 'error' );
+		}
+		self::redirect_to_checkout();
+	}
+
 	/** Transfer the notice to the returning browser before checkout/cart redirects. */
 	public static function checkout_return(): void {
+		// The flag carries no authority; it only selects a fixed message.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( isset( $_GET['epay_unconfirmed'] ) && '1' === $_GET['epay_unconfirmed'] && is_checkout() ) {
+			self::unconfirmed_return();
+		}
 		// This read-only return is authorised by the order key, not a logged-in nonce.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$order_id = isset( $_GET['epay_return'] ) && is_scalar( $_GET['epay_return'] ) ? absint( $_GET['epay_return'] ) : 0;
@@ -43,6 +66,11 @@ final class Epay_Paycenter_Order_Notices {
 		}
 		Epay_Paycenter_Diagnostics::record( 'checkout_return_requested', $order_id );
 		self::drain_payment_notice( $order_id );
+		self::redirect_to_checkout();
+	}
+
+	/** Keep the notice through the redirect, then drop the return arguments. */
+	private static function redirect_to_checkout(): void {
 		// A lost bank-return session gets only this notice, never another cart's data.
 		$session = WC()->session;
 		if ( $session instanceof WC_Session_Handler ) {
