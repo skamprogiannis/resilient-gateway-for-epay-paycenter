@@ -3,7 +3,7 @@
 Notable changes to Resilient Gateway for ePay Paycenter are recorded here.
 Release artifacts and checksums belong in GitHub Releases.
 
-## Unreleased
+## 2.3.0 — 2026-12-29
 
 - Tell customers that a payment is unconfirmed when Paycenter returns a failure
   that cannot be authenticated. The return link carries no order data or key.

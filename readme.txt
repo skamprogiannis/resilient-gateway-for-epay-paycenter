@@ -4,7 +4,7 @@ Tags: woocommerce, payment gateway, epay, iris, greece
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.2
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -292,6 +292,13 @@ Do not open a public issue. Use GitHub private vulnerability reporting:
 https://github.com/skamprogiannis/resilient-gateway-for-epay-paycenter/security/advisories/new
 
 == Changelog ==
+
+= 2.3.0 =
+
+* Tell customers at checkout when ePay returns a failure that could not be verified, and ask them to contact the shop before paying again if they see a charge.
+* Record ePay's stated reason for staff as unverified information. It never changes the payment, order or stock.
+* Lead the order's ePay panel with the payment outcome and next step, with times in the shop's timezone and clearer AdminTool guidance.
+* Email customers when an unpaid ePay order is cancelled automatically, if WooCommerce's Cancelled order customer email is enabled. Orders older than seven days and customers who have since paid are skipped.
 
 = 2.2.2 =
 

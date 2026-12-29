@@ -55,6 +55,7 @@ FOLLOW_UP failures and rechecks matching historical attempts. It preserves
 existing canonical payments while independently verifying those references,
 with bounded retries and staff review. These are maintained-fork changes.
 
-Unreleased maintenance (implemented 2026-12-29) explains unauthenticated payment
-failures to customers, retains their stated reason as unverified staff evidence,
-and restructures the order panel. These are maintained-fork changes.
+Release 2.3.0 (2026-12-29) explains unauthenticated payment failures to
+customers, retains their stated reason as unverified staff evidence, restructures
+the order panel and emails customers whose unpaid orders are cancelled
+automatically. These are maintained-fork changes.
