@@ -1267,6 +1267,35 @@ for (const recoveryEnabled of [false, true]) {
   });
 }
 
+for (const useStockRelease of [false, true]) {
+  test(`@attempt @cancellation-email an automatic cancellation emails only a recent customer who has not paid, stock release ${useStockRelease}`, async ({ request }) => {
+    const verificationOrder = await createOrder(request);
+    await issueAttempt(request, verificationOrder);
+    await verifyAndEnableFollowUp(request, verificationOrder);
+    await setFixture(request, 'fake-follow-up', { scenario: 'not_found', channel: 'eCommerce' });
+    const cancel = async (options, paidRetry = false) => {
+      const email = `buyer-${crypto.randomUUID()}@example.test`;
+      const order = await createOrder(request, { billing_email: email });
+      await issueAttempt(request, order);
+      if (paidRetry) {
+        const retry = await createOrder(request, { billing_email: email });
+        const attempt = await issueAttempt(request, retry);
+        await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(retry.order_id, attempt.MerchantReference));
+      }
+      const result = await setFixture(request, `cancel-unpaid/${order.order_id}`, { age_minutes: 245, email_enabled: true, use_stock_release: useStockRelease, ...options });
+      expect(result.order.status).toBe('cancelled');
+      return { email, sent: result.emails.filter(message => [message.to].flat().join() === email) };
+    };
+
+    const recent = await cancel({});
+    expect(recent.sent).toHaveLength(1);
+    expect(recent.sent[0].subject).toContain('cancelled');
+    expect((await cancel({ email_enabled: false })).sent).toHaveLength(0);
+    expect((await cancel({ age_minutes: 8 * 24 * 60 })).sent).toHaveLength(0);
+    expect((await cancel({}, true)).sent).toHaveLength(0);
+  });
+}
+
 test('@attempt recovery remains opt-in and does not extend stock hold while disabled', async ({ request }) => {
   const order = await createOrder(request);
   await issueAttempt(request, order);

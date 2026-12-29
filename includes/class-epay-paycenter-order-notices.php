@@ -15,6 +15,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Epay_Paycenter_Order_Notices {
 
+	/** Older orders are cancelled without contacting the customer. */
+	const CANCELLATION_EMAIL_MAX_AGE = 7 * DAY_IN_SECONDS;
+
 	/** Stable transient-key prefix used by existing queued notices. */
 	const TRANSIENT_PREFIX = 'epay_paycenter_notice_';
 
@@ -31,6 +34,44 @@ final class Epay_Paycenter_Order_Notices {
 			),
 			wc_get_checkout_url()
 		);
+	}
+
+	/**
+	 * Send WooCommerce's cancelled-order email after an automatic cancellation.
+	 *
+	 * WooCommerce sends it for processing and on-hold orders only, which leaves
+	 * out customers who never returned from Paycenter. Its own setting still
+	 * decides whether the email is sent.
+	 *
+	 * @param WC_Order $order Pending order cancelled because its payment timed out.
+	 */
+	public static function email_unpaid_cancellation( WC_Order $order ): void {
+		try {
+			$created = $order->get_date_created();
+			$emails  = WC()->mailer()->get_emails();
+			$email   = $emails['WC_Email_Customer_Cancelled_Order'] ?? null;
+			if ( ! $email instanceof WC_Email_Customer_Cancelled_Order || ! $email->is_enabled()
+				|| ! $order->has_status( 'cancelled' ) || '' === $order->get_billing_email() || ! $created
+				|| time() - $created->getTimestamp() > self::CANCELLATION_EMAIL_MAX_AGE ) {
+				return;
+			}
+			// A customer who has already paid on another order needs no warning.
+			$paid = wc_get_orders(
+				array(
+					'billing_email' => $order->get_billing_email(),
+					'status'        => wc_get_is_paid_statuses(),
+					'date_created'  => '>=' . $created->getTimestamp(),
+					'limit'         => 1,
+					'return'        => 'ids',
+				)
+			);
+			if ( ! $paid ) {
+				$email->trigger( $order->get_id(), $order );
+			}
+		} catch ( Throwable $error ) {
+			// The cancellation is already saved; a mail failure must not undo or repeat it.
+			Epay_Paycenter_Logger::error( 'Could not send the cancelled-order email.', array( 'order_id' => $order->get_id() ) );
+		}
 	}
 
 	/**

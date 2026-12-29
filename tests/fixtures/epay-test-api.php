@@ -266,7 +266,7 @@ function epay_test_create_order( $request ) {
 			'state'      => 'I',
 			'postcode'   => '10557',
 			'country'    => 'GR',
-			'email'      => 'checkout@example.test',
+			'email'      => sanitize_email( $request->get_param( 'billing_email' ) ?: 'checkout@example.test' ),
 			'phone'      => '+306912345678',
 		),
 		'billing'
@@ -369,14 +369,28 @@ function epay_test_cancel_unpaid_order( $request ) {
 		}
 		return $cancel;
 	};
+	$emails  = array();
+	$capture = static function ( $sent, $atts ) use ( &$emails ) {
+		$emails[] = array( 'to' => $atts['to'], 'subject' => $atts['subject'] );
+		return true;
+	};
+	$enabled = static fn() => (bool) $request->get_param( 'email_enabled' );
+	add_filter( 'woocommerce_email_enabled_customer_cancelled_order', $enabled );
+	add_filter( 'pre_wp_mail', $capture, 20, 2 );
 	add_filter( 'woocommerce_cancel_unpaid_order', $barrier, 5, 2 );
 	try {
-		wc_cancel_unpaid_orders();
+		if ( $request->get_param( 'use_stock_release' ) ) {
+			Epay_Paycenter_Reconciliation::release_stock( $order->get_id() );
+		} else {
+			wc_cancel_unpaid_orders();
+		}
 	} finally {
+		remove_filter( 'pre_wp_mail', $capture, 20 );
+		remove_filter( 'woocommerce_email_enabled_customer_cancelled_order', $enabled );
 		remove_filter( 'woocommerce_cancel_unpaid_order', $barrier, 5 );
 	}
 
-	return array( 'order' => epay_test_describe_order( wc_get_order( $order->get_id() ) ), 'callback_delivered' => $delivered );
+	return array( 'order' => epay_test_describe_order( wc_get_order( $order->get_id() ) ), 'callback_delivered' => $delivered, 'emails' => $emails );
 }
 
 function epay_test_set_fake_result( $request ) {

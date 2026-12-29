@@ -1127,6 +1127,7 @@ final class Epay_Paycenter_Reconciliation {
 		} finally {
 			Epay_Paycenter_Order_Lock::release( $order_id );
 		}
+		Epay_Paycenter_Order_Notices::email_unpaid_cancellation( $order );
 		// Core must not repeat the write using its pre-filter order snapshot.
 		return false;
 	}
@@ -1194,6 +1195,7 @@ final class Epay_Paycenter_Reconciliation {
 			if ( ! $order instanceof WC_Order || $order->is_paid() || ! $order->has_status( array( 'pending', 'on-hold' ) ) ) {
 				return;
 			}
+			$was_pending = $order->has_status( 'pending' );
 			$order->update_status(
 				'cancelled',
 				sprintf(
@@ -1216,6 +1218,10 @@ final class Epay_Paycenter_Reconciliation {
 			);
 		} finally {
 			Epay_Paycenter_Order_Lock::release( $order_id );
+		}
+		// WooCommerce already emails customers whose on-hold order is cancelled.
+		if ( $was_pending ) {
+			Epay_Paycenter_Order_Notices::email_unpaid_cancellation( $order );
 		}
 	}
 

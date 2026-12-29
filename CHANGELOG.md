@@ -12,6 +12,9 @@ Release artifacts and checksums belong in GitHub Releases.
   payment, order or stock state.
 - Lead the order panel with the payment outcome and next step, show times in the
   shop's timezone, and give the AdminTool search its start date.
+- Send WooCommerce's Cancelled order customer email when an unpaid order is
+  cancelled automatically, if that email is enabled. Skip orders older than
+  seven days and customers who have since placed a paid order.
 
 ## 2.2.2 — 2026-10-28
 

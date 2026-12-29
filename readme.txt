@@ -255,6 +255,11 @@ default. The setting accepts 60 to 1440 minutes. Bank checks continue for up to
 48 hours, so a payment recovered after cancellation requires a stock and
 fulfilment review.
 
+When an unpaid order is cancelled automatically, the plugin sends WooCommerce's
+Cancelled order customer email if it is enabled under WooCommerce > Settings >
+Emails. Orders older than seven days, and customers who have since placed a paid
+order, receive nothing.
+
 = Why is an IRIS order on hold? =
 
 IRIS ResponseCode `09` means the transfer was initiated but is not final. The
