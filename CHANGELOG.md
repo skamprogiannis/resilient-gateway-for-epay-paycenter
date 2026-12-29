@@ -3,6 +3,13 @@
 Notable changes to Resilient Gateway for ePay Paycenter are recorded here.
 Release artifacts and checksums belong in GitHub Releases.
 
+## Unreleased
+
+- Use plain wording for staff messages, order notes, settings and the payment
+  checks page, in English and Greek. Customer messages, payment decisions and
+  saved settings are unchanged.
+- Stop asking staff to check a payment they have already marked as checked.
+
 ## 2.3.0 — 2026-12-29
 
 - Tell customers that a payment is unconfirmed when Paycenter returns a failure

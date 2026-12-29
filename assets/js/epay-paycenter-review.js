@@ -66,6 +66,12 @@
           if (error) error.textContent = data.errors[key];
         }
       });
+      document.querySelectorAll('.epay-outcome[data-checked]').forEach(outcome => {
+        if (!(outcome instanceof HTMLElement) || !data.saved.includes(outcome.dataset.reviewKey || '')) return;
+        outcome.classList.replace('notice-warning', 'notice-info');
+        const detail = outcome.querySelector('p:last-child');
+        if (detail) detail.textContent = outcome.dataset.checked || '';
+      });
       document.querySelectorAll('[data-epay-count]').forEach(counter => {
         if (counter instanceof HTMLElement) counter.textContent = data.counts === null ? strings.unavailable : String(data.counts[counter.dataset.epayCount || 'all']);
       });
@@ -86,7 +92,7 @@
       }
       const empty = scope.querySelector('.epay-review-empty');
       if (empty instanceof HTMLElement) empty.hidden = !!scope.querySelector('.epay-review-row');
-      announce(scope, data.counts === null ? strings.countsFailed : Object.keys(data.errors).length ? strings.partial : strings.saved);
+      announce(scope, data.counts === null ? strings.countsFailed : Object.keys(data.errors).length ? strings.partial : !scope.querySelector('.epay-review-row') && scope.dataset.done || strings.saved);
     } catch {
       // A network, session or malformed-response failure cannot acknowledge a row locally.
       announce(scope, strings.failed);

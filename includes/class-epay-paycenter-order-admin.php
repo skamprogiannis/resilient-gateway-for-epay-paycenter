@@ -61,21 +61,22 @@ final class Epay_Paycenter_Order_Admin {
 			return;
 		}
 		if ( ! $attempts ) {
-			echo '<p>' . esc_html__( 'No ePay attempts recorded for this order.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
-			self::reviews( self::open_cases( $order ) );
+			echo '<p>' . esc_html__( 'This order has no ePay payment attempts.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+			self::reviews( self::open_cases( self::cases( $order ) ) );
 			echo '</div>';
 			return;
 		}
-		$cases  = self::open_cases( $order );
+		$all    = self::cases( $order );
+		$cases  = self::open_cases( $all );
 		$latest = array_shift( $attempts );
-		$shown  = self::attempt( $latest, $order, self::has_payment_exception( $cases, $latest['reference'] ) );
+		$shown  = self::attempt( $latest, $order, self::has_payment_exception( $cases, $latest['reference'] ), $all );
 		self::reviews( $cases, $attempts ? '' : $latest['reference'], 'warning' === $shown );
 		if ( $attempts ) {
 			// Do not hide the paid attempt behind a newer one without a result.
 			$paid_earlier = ! $latest['settled'] && in_array( true, array_column( $attempts, 'settled' ), true );
 			echo '<details' . ( $paid_earlier ? ' open' : '' ) . '><summary>' . esc_html__( 'Earlier attempts', 'resilient-gateway-for-epay-paycenter' ) . ' (' . count( $attempts ) . ')</summary>';
 			foreach ( $attempts as $attempt ) {
-				self::attempt( $attempt, $order, self::has_payment_exception( $cases, $attempt['reference'] ) );
+				self::attempt( $attempt, $order, self::has_payment_exception( $cases, $attempt['reference'] ), $all );
 			}
 			echo '</details>';
 		}
@@ -88,13 +89,30 @@ final class Epay_Paycenter_Order_Admin {
 	 * @param array    $attempt Non-secret evidence.
 	 * @param WC_Order $order Current order.
 	 * @param bool     $needs_review Whether a confirmed payment still has an open exception.
+	 * @param array    $cases Every stored case for this order.
 	 * @phpstan-param OrderEvidence $attempt
+	 * @phpstan-param array<string,ReviewCase>|null $cases
 	 * @return string Notice type shown.
 	 */
-	private static function attempt( array $attempt, WC_Order $order, bool $needs_review ): string {
+	private static function attempt( array $attempt, WC_Order $order, bool $needs_review, ?array $cases ): string {
 		$unknown = __( 'Not recorded', 'resilient-gateway-for-epay-paycenter' );
 		$outcome = self::outcome( $attempt, $order, $needs_review );
-		echo '<div class="epay-attempt"><div class="notice notice-' . esc_attr( $outcome['type'] ) . ' inline epay-outcome"><p><strong>' . esc_html( $outcome['title'] ) . '</strong></p><p>' . esc_html( $outcome['detail'] ) . '</p></div>';
+		$checked = '';
+		// A missing result stays missing, but staff need not repeat a finished check.
+		if ( 'warning' === $outcome['type'] && ! $attempt['settled'] && 'unresolved' === $attempt['recovery_state'] ) {
+			$case_key = self::missing_result_case( $cases, $attempt['reference'] );
+			$done     = __( 'Staff marked this payment as checked. The result is not saved here. If you are not sure, look in AdminTool before you change the order.', 'resilient-gateway-for-epay-paycenter' );
+			if ( null !== $cases && '' !== $case_key ) {
+				if ( 'reviewed' === $cases[ $case_key ]['group'] ) {
+					$outcome['type']   = 'info';
+					$outcome['detail'] = $done;
+				} else {
+					$checked = ' data-review-key="' . esc_attr( $case_key ) . '" data-checked="' . esc_attr( $done ) . '"';
+				}
+			}
+		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Both attribute values are escaped above.
+		echo '<div class="epay-attempt"><div class="notice notice-' . esc_attr( $outcome['type'] ) . ' inline epay-outcome"' . $checked . '><p><strong>' . esc_html( $outcome['title'] ) . '</strong></p><p>' . esc_html( $outcome['detail'] ) . '</p></div>';
 		echo '<div class="epay-attempt-actions">';
 		Epay_Paycenter_Review_Admin::reference( $attempt['reference'] );
 		echo '<div class="epay-attempt-links">';
@@ -108,13 +126,13 @@ final class Epay_Paycenter_Order_Admin {
 		$currency = Epay_Paycenter_Currencies::to_numeric( $order->get_currency() ) === $attempt['currency_code'] ? $order->get_currency() : 'ISO ' . $attempt['currency_code'];
 		$fields   = array(
 			__( 'Sent to ePay', 'resilient-gateway-for-epay-paycenter' ) => self::local_time( $attempt['issued_at'] ),
-			__( 'Attempt amount', 'resilient-gateway-for-epay-paycenter' ) => '' !== $attempt['amount'] ? $attempt['amount'] . ' ' . $currency : '',
+			__( 'Amount', 'resilient-gateway-for-epay-paycenter' ) => '' !== $attempt['amount'] ? $attempt['amount'] . ' ' . $currency : '',
 			__( 'Payment method', 'resilient-gateway-for-epay-paycenter' ) => 'iris' === $attempt['method'] ? 'IRIS' : ( 'card' === $attempt['method'] ? __( 'Card', 'resilient-gateway-for-epay-paycenter' ) : '' ),
-			__( 'Verified ePay result', 'resilient-gateway-for-epay-paycenter' ) => $attempt['bank_status'] . ( '' !== $attempt['response_code'] ? ' / ' . $attempt['response_code'] : '' ),
+			__( 'Confirmed ePay result', 'resilient-gateway-for-epay-paycenter' ) => $attempt['bank_status'] . ( '' !== $attempt['response_code'] ? ' / ' . $attempt['response_code'] : '' ),
 			__( 'Automatic checks', 'resilient-gateway-for-epay-paycenter' ) => self::checks_text( $attempt ),
 		);
 		if ( null !== $attempt['unverified'] ) {
-			$fields[ __( 'Unverified ePay message', 'resilient-gateway-for-epay-paycenter' ) ] = self::unverified_text( $attempt['unverified'] );
+			$fields[ __( 'Unconfirmed ePay message', 'resilient-gateway-for-epay-paycenter' ) ] = self::unverified_text( $attempt['unverified'] );
 		}
 		echo '<dl>';
 		foreach ( $fields as $label => $value ) {
@@ -143,14 +161,14 @@ final class Epay_Paycenter_Order_Admin {
 			return array(
 				'type'   => 'warning',
 				'title'  => __( 'Payment confirmed, order not updated', 'resilient-gateway-for-epay-paycenter' ),
-				'detail' => __( 'ePay confirmed this payment, but the order update failed. Check the gateway log and order status.', 'resilient-gateway-for-epay-paycenter' ),
+				'detail' => __( 'ePay confirmed this payment, but the order was not updated. Check the order status and the ePay log.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
 		if ( $attempt['settled'] || 'paid' === $state ) {
 			return array(
 				'type'   => $needs_review ? 'warning' : 'success',
-				'title'  => $needs_review ? __( 'Payment confirmed, needs review', 'resilient-gateway-for-epay-paycenter' ) : __( 'Payment confirmed', 'resilient-gateway-for-epay-paycenter' ),
-				'detail' => $attempt['settled'] ? __( 'Recorded paid reference for this order.', 'resilient-gateway-for-epay-paycenter' ) : __( 'ePay confirmed this payment.', 'resilient-gateway-for-epay-paycenter' ),
+				'title'  => $needs_review ? __( 'Payment confirmed, but needs checking', 'resilient-gateway-for-epay-paycenter' ) : __( 'Payment confirmed', 'resilient-gateway-for-epay-paycenter' ),
+				'detail' => $attempt['settled'] ? __( 'This is the payment recorded for this order.', 'resilient-gateway-for-epay-paycenter' ) : __( 'ePay confirmed this payment.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
 		// A signed decline can arrive after the attempt row expired or was pruned.
@@ -160,44 +178,44 @@ final class Epay_Paycenter_Order_Admin {
 			return array(
 				'type'   => 'error',
 				'title'  => __( 'Payment declined', 'resilient-gateway-for-epay-paycenter' ),
-				'detail' => __( 'ePay confirmed that this attempt was declined.', 'resilient-gateway-for-epay-paycenter' ),
+				'detail' => __( 'ePay confirmed that this payment was declined.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
 		if ( 'local_paid' === $state || $order->is_paid() ) {
 			return array(
 				'type'   => 'info',
 				'title'  => __( 'Order marked as paid', 'resilient-gateway-for-epay-paycenter' ),
-				'detail' => __( 'No confirmed ePay payment is stored for this attempt.', 'resilient-gateway-for-epay-paycenter' ),
+				'detail' => __( 'The shop has no confirmation from ePay for this attempt.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
 		$check = __( 'Check AdminTool before treating the order as paid or unpaid.', 'resilient-gateway-for-epay-paycenter' );
 		if ( 'query_error' === $state ) {
 			return array(
 				'type'   => 'warning',
-				'title'  => __( 'Check problem', 'resilient-gateway-for-epay-paycenter' ),
-				'detail' => __( 'The last automatic check did not return a usable result.', 'resilient-gateway-for-epay-paycenter' ) . ' ' . $check,
+				'title'  => __( 'The check did not work', 'resilient-gateway-for-epay-paycenter' ),
+				'detail' => __( 'The last automatic check did not get a clear answer.', 'resilient-gateway-for-epay-paycenter' ) . ' ' . $check,
 			);
 		}
-		$ended = 'unresolved' === $state ? __( 'Automatic checks ended without a final result.', 'resilient-gateway-for-epay-paycenter' ) . ' ' : '';
+		$ended = 'unresolved' === $state ? __( 'Automatic checks have ended without a final result.', 'resilient-gateway-for-epay-paycenter' ) . ' ' : '';
 		if ( null !== $attempt['unverified'] && '' === $attempt['bank_status'] ) {
 			$failure = 'Failure' === $attempt['unverified']['status_flag'] || ! in_array( $attempt['unverified']['result_code'], array( '', '0' ), true );
 			return array(
 				'type'   => 'warning',
-				'title'  => $failure ? __( 'Payment not confirmed: failure reported', 'resilient-gateway-for-epay-paycenter' ) : __( 'Payment not confirmed: unverified message received', 'resilient-gateway-for-epay-paycenter' ),
-				'detail' => __( 'The customer came back with a message that ePay did not sign, so it is not proof.', 'resilient-gateway-for-epay-paycenter' ) . ' ' . $ended . $check,
+				'title'  => $failure ? __( 'Payment not confirmed: failure reported', 'resilient-gateway-for-epay-paycenter' ) : __( 'Payment not confirmed: message could not be verified', 'resilient-gateway-for-epay-paycenter' ),
+				'detail' => __( 'The customer came back with a message, but we cannot be sure it is from ePay. It does not prove what happened.', 'resilient-gateway-for-epay-paycenter' ) . ' ' . $ended . $check,
 			);
 		}
 		if ( '' === $ended && '' !== $attempt['next_check'] ) {
 			return array(
 				'type'   => 'info',
-				'title'  => __( 'Awaiting bank result', 'resilient-gateway-for-epay-paycenter' ),
-				'detail' => __( 'ePay has not returned a final result. Automatic checks are continuing.', 'resilient-gateway-for-epay-paycenter' ),
+				'title'  => __( 'Waiting for the bank', 'resilient-gateway-for-epay-paycenter' ),
+				'detail' => __( 'ePay has not given a final result yet. Automatic checks are continuing.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
 		return array(
 			'type'   => 'warning',
 			'title'  => __( 'Payment not confirmed', 'resilient-gateway-for-epay-paycenter' ),
-			'detail' => ( '' !== $ended ? $ended : __( 'No automatic check is scheduled.', 'resilient-gateway-for-epay-paycenter' ) . ' ' ) . $check,
+			'detail' => ( '' !== $ended ? $ended : __( 'No automatic check is planned.', 'resilient-gateway-for-epay-paycenter' ) . ' ' ) . $check,
 		);
 	}
 
@@ -270,15 +288,43 @@ final class Epay_Paycenter_Order_Admin {
 	}
 
 	/**
-	 * Read this order's unreviewed cases, or null when they cannot be read.
+	 * Read this order's cases, or null when they cannot be read.
 	 *
 	 * @param WC_Order $order Only this order's cases belong in its editor.
 	 * @return array<string,ReviewCase>|null
 	 */
-	private static function open_cases( WC_Order $order ): ?array {
+	private static function cases( WC_Order $order ): ?array {
 		try {
-			$cases = Epay_Paycenter_Review::cases( $order->get_id() );
+			return Epay_Paycenter_Review::cases( $order->get_id() );
 		} catch ( RuntimeException $error ) {
+			return null;
+		}
+	}
+
+	/**
+	 * Find the case for an attempt whose checks ended without a result.
+	 *
+	 * @param array<string,ReviewCase>|null $cases Every stored case for this order.
+	 * @param string                        $reference Attempt reference.
+	 * @return string Case key, or an empty string.
+	 */
+	private static function missing_result_case( ?array $cases, string $reference ): string {
+		foreach ( $cases ?? array() as $key => $review_case ) {
+			if ( 'unresolved' === $review_case['item']['type'] && $reference === $review_case['item']['reference'] ) {
+				return $key;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Keep the cases that staff still have to check.
+	 *
+	 * @param array<string,ReviewCase>|null $cases Every stored case for this order.
+	 * @return array<string,ReviewCase>|null
+	 */
+	private static function open_cases( ?array $cases ): ?array {
+		if ( null === $cases ) {
 			return null;
 		}
 		return array_filter(
@@ -315,7 +361,7 @@ final class Epay_Paycenter_Order_Admin {
 		if ( array() === $cases ) {
 			return;
 		}
-		echo '<div class="epay-order-reviews"><h3>' . esc_html__( 'Payment reviews', 'resilient-gateway-for-epay-paycenter' ) . '</h3>';
+		echo '<div class="epay-order-reviews" data-done="' . esc_attr__( 'Done. There is nothing left to check on this order.', 'resilient-gateway-for-epay-paycenter' ) . '"><h3>' . esc_html__( 'Payment check', 'resilient-gateway-for-epay-paycenter' ) . '</h3>';
 		if ( null === $cases ) {
 			Epay_Paycenter_Review_Admin::unavailable();
 			echo '</div>';
@@ -332,10 +378,10 @@ final class Epay_Paycenter_Order_Admin {
 			if ( ! $shown || ! $explained || 'unresolved' !== $item['type'] ) {
 				echo '<p>' . esc_html( Epay_Paycenter_Review_Admin::reason( $item['type'] ) ) . '</p>';
 			}
-			echo '<p class="description">' . esc_html__( 'Mark reviewed after checking. This only removes the case from ePay reviews; it does not change the payment or order.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'After checking this payment, click Mark as checked. This removes it from the ePay checks list. It does not change the payment or the order.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
 			Epay_Paycenter_Review_Admin::review_action( $key, $review_case, false );
 			echo '</div>';
 		}
-		echo '<p class="epay-review-empty" hidden>' . esc_html__( 'No unreviewed payment exceptions.', 'resilient-gateway-for-epay-paycenter' ) . '</p></div>';
+		echo '</div>';
 	}
 }

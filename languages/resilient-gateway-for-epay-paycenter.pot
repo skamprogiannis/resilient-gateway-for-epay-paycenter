@@ -51,7 +51,7 @@ msgid "ePay Paycenter: payments are failing"
 msgstr ""
 
 #: includes/class-epay-paycenter-credential-notice.php:77
-msgid "The bank rejected this store's Ticketing Web Service credentials (ResultCode 100, Authentication Error). No payment can be started while this lasts: every customer choosing this payment method will see a failure. Check the Username and Password on the gateway settings screen against the values issued by Euronet Merchant Services, and remember that the environment (Test / Live) has its own separate credentials."
+msgid "ePay rejected this shop's username or password (code 100), so customers cannot pay with ePay. Compare the Username and Password in the ePay settings with the ones from Euronet Merchant Services. Test and live accounts have different ones."
 msgstr ""
 
 #. translators: 1: date and time the failures began, in UTC. 2: description returned by the bank.
@@ -60,11 +60,11 @@ msgid "First seen: %1$s UTC. Bank response: %2$s"
 msgstr ""
 
 #: includes/class-epay-paycenter-credential-notice.php:90
-msgid "Check the gateway credentials"
+msgid "Open ePay settings"
 msgstr ""
 
 #: includes/class-epay-paycenter-credential-notice.php:92
-msgid "This notice disappears on its own as soon as a payment is successfully started, so there is nothing to dismiss once the credentials are corrected."
+msgid "This message goes away by itself once a payment starts successfully."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:62
@@ -127,7 +127,7 @@ msgid "Environment"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:197
-msgid "Use the test environment when validating test transactions. Credentials for test and live accounts are different and provided by Euronet Merchant Services."
+msgid "Use the test account only for test payments. Test and live accounts have different login details, both from Euronet Merchant Services."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:200
@@ -177,7 +177,7 @@ msgid "Password"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:232
-msgid "Password for the Ticketing Web Service, as issued by Euronet Merchant Services. Only its MD5 digest is stored — the specification requires the digest to be what is transmitted, so the plain password is never written to the database. The field therefore always displays empty: leave it blank to keep the current credential, or type a new password to replace it."
+msgid "Password from Euronet Merchant Services. For security, it is never shown here. Leave this empty to keep the saved password, or type a new one to replace it."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:234
@@ -209,7 +209,7 @@ msgid "Installments support"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:250
-msgid "Offer installments when allowed by the merchant agreement."
+msgid "Let customers pay in installments, if your agreement with the bank allows it."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:252
@@ -233,31 +233,31 @@ msgid "Orders below this amount will not offer installments."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:275
-msgid "Tiered max installments by amount (interest-free)"
+msgid "Installments by order amount"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:279
-msgid "Optional tiered configuration. Format: \"amount:max,amount:max,...\". Example: \"50:3, 100:6, 200:12\" means orders >= 50 offer up to 3 installments, >= 100 up to 6, >= 200 up to 12. Per Piraeus Bank policy these installments are always interest-free for the customer (the merchant absorbs the bank commission). When this field is filled, it overrides the flat Maximum installments value above. Empty = use the flat maximum."
+msgid "Optional. Allow more installments for larger orders, written as amount:installments. Example: \"50:3, 100:6, 200:12\" allows up to 3 installments from 50, 6 from 100 and 12 from 200. Customers pay no interest; the shop pays the bank commission. If you fill this in, it replaces the Maximum installments setting above."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:282
-msgid "Automatic payment recovery"
+msgid "Automatic payment checks"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:284
-msgid "Use ePay FOLLOW_UP to reconcile missing callbacks"
+msgid "Ask ePay for the result when it does not reach the shop"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:286
-msgid "Verify the channel above, then enable recovery and save. Only an exact approved bank response can mark an order paid."
+msgid "Run the test above first, then turn this on and save. An order is marked as paid only when the bank confirms the payment."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:289
-msgid "Recheck payments for (hours)"
+msgid "Keep checking payments for (hours)"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:297
-msgid "1–168 hours from each payment attempt (default: 48). Applies to new and ongoing checks, not expired or reviewed cases. Technical failures may receive up to two extra hourly retries; WordPress scheduling can delay checks. Stock reservation is separate."
+msgid "How long to check each payment attempt: 1 to 168 hours (default 48). Checks that have already ended do not restart. After a technical problem, there may be up to two extra checks. This does not change how long stock is reserved."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:300
@@ -265,7 +265,7 @@ msgid "ePay stock reservation"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:308
-msgid "Minutes to reserve stock for unpaid ePay orders (default: 240 / four hours). Changing the recheck duration does not extend stock reservation."
+msgid "How many minutes to hold stock for an unpaid ePay order (default 240, which is four hours). This is separate from how long payments are checked."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:311
@@ -273,7 +273,7 @@ msgid "Logging"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:313
-msgid "Enable debug logging to WooCommerce → Status → Logs (source: epay-paycenter). Credentials are never logged."
+msgid "Save detailed ePay logs in WooCommerce → Status → Logs (source: epay-paycenter). Login details are never saved."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:346
@@ -321,11 +321,11 @@ msgid "General"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:493
-msgid "Merchant credentials"
+msgid "ePay login details"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:495
-msgid "Credentials are provided by Euronet Merchant Services. Test and live accounts use separate credential sets."
+msgid "You get these from Euronet Merchant Services. Test and live accounts have different ones."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:499
@@ -337,16 +337,16 @@ msgid "Installments"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:506
-msgid "Activation by Euronet Merchant Services is required. Installments are interest-free for the customer (the merchant absorbs the bank commission). Installments are not available for IRIS payments."
+msgid "Euronet Merchant Services must activate installments first. Customers pay no interest; the shop pays the bank commission. Installments do not work with IRIS."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:510
 #: includes/class-epay-paycenter-gateway.php:1905
-msgid "Missing-response recovery"
+msgid "Missing payment results"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:512
-msgid "These controls recover payments that ePay later resolves through DIAS but cannot send back through the normal callback flow."
+msgid "Sometimes a payment succeeds but ePay's result does not reach the shop. These settings find those payments."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:516
@@ -358,7 +358,7 @@ msgid "Website URL"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:574
-msgid "Your site origin. This is the URL from which test or live transactions are initiated."
+msgid "Your shop's web address."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:577
@@ -366,7 +366,7 @@ msgid "Referrer URL"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:579
-msgid "Page that initiates the payment. Paycenter receives the POST from the auto-submit form rendered on the order pay page that follows checkout."
+msgid "The page that sends the customer to ePay."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:582
@@ -374,7 +374,7 @@ msgid "Success URL"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:584
-msgid "Paycenter posts the successful transaction response to this URL. The plugin verifies it via HMAC-SHA256 HashKey before marking the order paid."
+msgid "Where ePay sends the result of a successful payment. The plugin checks that it is genuine before marking the order as paid."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:587
@@ -382,7 +382,7 @@ msgid "Failure URL"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:589
-msgid "Paycenter posts a failed-transaction response to this URL. The plugin handler uses ResultCode / StatusFlag to flag the order as failed."
+msgid "Where ePay sends the result of a failed payment."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:592
@@ -390,7 +390,7 @@ msgid "Backlink URL"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:594
-msgid "URL the customer is sent to when pressing \"Cancel\" on the Paycenter page. The plugin appends a per-order token automatically via the ParamBackLink field at ticket creation."
+msgid "Where the customer returns after pressing \"Cancel\" on the ePay page."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:611
@@ -402,11 +402,11 @@ msgid "Not detected automatically"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:613
-msgid "The address this server uses when it calls the Paycenter ticketing service, and the one to register with Euronet Merchant Services. WordPress cannot read it, because only a request to an outside host reveals it. To find it, run  curl -4 https://api.ipify.org  on the server over SSH, or ask your hosting provider for the outbound (egress) IP. Hosts and developers can publish it here with the epay_paycenter_outbound_ip filter."
+msgid "The address this server uses to contact ePay. Give this one to Euronet Merchant Services. WordPress cannot detect it, so ask your hosting provider for the server's outbound IP. If you have SSH access, you can run  curl -4 https://api.ipify.org  on the server. Developers can show it here with the epay_paycenter_outbound_ip filter."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:616
-msgid "Website IP (not the value for ePay)"
+msgid "Website IP (do not give this to ePay)"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:617
@@ -414,11 +414,11 @@ msgid "Not detected"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:618
-msgid "The address this site is served on, as reported by WordPress. Behind a reverse proxy, load balancer, NAT or on a server with more than one IP, this is not the address that reaches Paycenter. Do not give this value to the bank unless your hosting provider has confirmed that the incoming and outgoing addresses are the same."
+msgid "The address visitors use to reach this site. It can differ from the one that contacts ePay. Do not give it to the bank unless your hosting provider confirms that they are the same."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:621
-msgid "Response method"
+msgid "How results are sent"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:622
@@ -426,7 +426,7 @@ msgid "POST (recommended). GET is also accepted."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:623
-msgid "Method Paycenter uses to deliver the transaction response to the Success / Failure URLs. The plugin handler accepts both; POST is the recommended choice on the merchant form."
+msgid "How ePay sends payment results to the Success and Failure URLs. Choose POST on the bank's form."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:783
@@ -438,7 +438,7 @@ msgid "Order could not be loaded."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1054
-msgid "Awaiting Paycenter payment."
+msgid "Waiting for the customer to pay on the ePay page."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1073
@@ -455,7 +455,7 @@ msgstr ""
 
 #. translators: 1: result code, 2: description
 #: includes/class-epay-paycenter-gateway.php:1544
-msgid "Paycenter ticketing failed. Result code: %1$s. Description: %2$s."
+msgid "The ePay payment could not be started. Code: %1$s. Reason: %2$s."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1553
@@ -467,27 +467,27 @@ msgid "Return to checkout"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1574
-msgid "You do not have permission to run this diagnostic."
+msgid "You do not have permission to run this test."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1628
-msgid "The self-test POST could not be issued from this server. This usually means the WordPress host cannot reach its own public URL (DNS / loopback / TLS issue). Paycenter callbacks from the bank are a separate ingress path and may still work, but this self-test cannot validate them without loopback connectivity."
+msgid "The test could not run because this server cannot reach its own web address. Ask your hosting provider to check DNS, TLS and loopback connections. Real ePay results may still arrive, but this test cannot confirm it."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1724
-msgid "Bank integration data"
+msgid "Details for the bank"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1727
-msgid "Values to submit to Euronet Merchant Services"
+msgid "Send these to Euronet Merchant Services"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1734
-msgid "Copy the following values into the technical data form provided by Euronet Merchant Services / Piraeus Bank when requesting test or live credentials. Values are generated from this WordPress installation and will change if the site URL moves."
+msgid "Copy these into the technical form from Euronet Merchant Services / Piraeus Bank when you ask for a test or live account. They change if the site's address changes."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1752
-msgid "Copy callback URLs to clipboard"
+msgid "Copy the addresses"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1754
@@ -497,24 +497,24 @@ msgid "Copy"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1774
-msgid "Copy IP address to clipboard"
+msgid "Copy the IP address"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1816
-msgid "Cloudflare detected on this site"
+msgid "This site uses Cloudflare"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1819
-msgid "This store appears to be served through Cloudflare (a CF-Ray / CF-Connecting-IP header was detected on the current request). Requests from Paycenter to your Success / Failure / Backlink URLs therefore reach your site through Cloudflare edge IPs, not only from the web server address shown above. To avoid blocked callbacks, ask Euronet Merchant Services to whitelist the full Cloudflare IPv4 range in addition to your webserver IP."
+msgid "This shop appears to use Cloudflare, so ePay's messages reach it through Cloudflare's addresses. To stop them being blocked, ask Euronet Merchant Services to allow all Cloudflare IPv4 ranges as well as your server's IP."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1822
-msgid "Contact the following addresses and request that the Cloudflare IPv4 ranges be added to your merchant record:"
+msgid "Contact these addresses and ask them to add the Cloudflare IPv4 ranges to your account:"
 msgstr ""
 
 #. translators: %s: link to Cloudflare's official IPv4 list.
 #: includes/class-epay-paycenter-gateway.php:1839
-msgid "The authoritative Cloudflare IPv4 list is always published at %s and is updated by Cloudflare when their edge network changes."
+msgid "The official Cloudflare IPv4 list is at %s. Cloudflare updates it when its network changes."
 msgstr ""
 
 #. translators: %d: number of CIDR ranges fetched.
@@ -525,7 +525,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-epay-paycenter-gateway.php:1859
-msgid "Copy Cloudflare IPv4 ranges to clipboard"
+msgid "Copy the Cloudflare ranges"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1861
@@ -533,11 +533,11 @@ msgid "Copy all ranges"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1865
-msgid "Fetched from Cloudflare and cached for 12 hours. Copy these CIDRs into the email alongside your webserver IP."
+msgid "This list comes from Cloudflare and is kept for 12 hours. Copy it into your email together with your server's IP."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1869
-msgid "The live Cloudflare IPv4 list could not be fetched from this server right now. Please copy it manually from the link above."
+msgid "The Cloudflare list could not be loaded right now. Copy it from the link above."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1893
@@ -551,11 +551,11 @@ msgid "Verified: %s"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1898
-msgid "Not verified"
+msgid "Not tested"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1913
-msgid "Use an ePay order that is already shown as successful in the AdminTool. The test tries eCommerce and then 3DSecure with AcquirerID GR014. It reads the bank result but does not change the order."
+msgid "Enter an ePay order that AdminTool shows as successful. The test only reads the bank's result. It does not change the order."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1916
@@ -563,37 +563,37 @@ msgid "Successful order ID"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1920
-msgid "Verify follow-up channel"
+msgid "Test payment checks"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1949
-msgid "Callback diagnostics"
+msgid "Test for blocked results"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1952
-msgid "Detect host-WAF interception before going live"
+msgid "Check that your server does not block ePay"
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1957
-msgid "Some shared-hosting firewalls (cPFence, ModSecurity / OWASP CRS, Imunify360, BitNinja, LiteSpeed WAF) can intercept the Paycenter failure callbacks because their payloads contain patterns (dash-only TransactionDateTime, Greek error text, empty HashKey on declined transactions) that look like attack signatures. The test below issues a realistic declined-transaction POST from this WordPress server to the plugin's own callback URL and reports whether it is blocked before it reaches PHP. No order is created or modified; the synthetic payload carries a WAFTEST- merchant reference that no order in the database can match."
+msgid "Some hosting firewalls block ePay's messages about failed payments because they look like attacks. This test sends a sample failed payment from this server to the shop and tells you whether it arrives. It does not create or change any order."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1960
-msgid "Scope: this exercises your local webserver / host WAF (ModSecurity, cPFence, Imunify360, BitNinja, LiteSpeed). CDN-level WAFs that sit in front of your origin (Cloudflare, Sucuri, Akamai) are not exercised by the loopback POST; their rules must be tested with an external probe."
+msgid "This tests only your server's own firewall. Services in front of it, such as Cloudflare, Sucuri or Akamai, must be tested from outside."
 msgstr ""
 
 #: includes/class-epay-paycenter-gateway.php:1965
-msgid "Test callback URL"
+msgid "Run the test"
 msgstr ""
 
 #. translators: 1: approval code, 2: support reference id.
 #: includes/class-epay-paycenter-handler.php:426
-msgid "Paycenter IRIS payment approved. Approval code: %1$s, Support Reference ID: %2$s."
+msgid "ePay approved this IRIS payment. Approval code: %1$s, Support Reference ID: %2$s."
 msgstr ""
 
 #. translators: 1: approval code, 2: package no, 3: support reference
 #: includes/class-epay-paycenter-handler.php:433
-msgid "Paycenter card payment approved. Approval code: %1$s, Package: %2$s, Support Reference ID: %3$s."
+msgid "ePay approved this card payment. Approval code: %1$s, Package: %2$s, Support Reference ID: %3$s."
 msgstr ""
 
 #. translators: %s: Google Pay PAN type - FPAN (real card number) or DPAN (device token).
@@ -602,11 +602,11 @@ msgid "Paid via Google Pay (%s)."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:604
-msgid "Paycenter §7 Test Case 3: Recharge attempt on an already-paid order (ResultCode 1048). Order status unchanged."
+msgid "The customer tried to pay again for an order that is already paid (code 1048). The order has not changed."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:605
-msgid "Paycenter: non-success callback received for an already-paid order. Order status unchanged."
+msgid "ePay reported an unsuccessful payment for an order that is already paid. The order has not changed."
 msgstr ""
 
 #. translators: 1: scenario label, 2: merchant reference, 3: result code, 4: result description, 5: response code, 6: support reference id.
@@ -620,7 +620,7 @@ msgid "This order has already been paid. Your new payment attempt was not proces
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:685
-msgid "Customer cancelled the Paycenter payment."
+msgid "The customer cancelled the payment on the ePay page."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:689
@@ -628,7 +628,7 @@ msgid "You cancelled the payment process. If your bank shows a charge, contact u
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1058
-msgid "Paycenter §5: Communication problem with the transaction processing system."
+msgid "ePay could not reach the payment processing system."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1059
@@ -636,7 +636,7 @@ msgid "A temporary technical issue prevented the payment. Please try again in a 
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1066
-msgid "Paycenter §5: Incorrect card details or unsupported card."
+msgid "The card details were wrong, or the card is not supported."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1067
@@ -644,7 +644,7 @@ msgid "We could not validate your card details. Please check the card number, ex
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1078
-msgid "Paycenter §5: Stalled transaction - please verify the transaction status in the epay eCommerce AdminTool before retrying."
+msgid "This payment is stuck. Check its status in AdminTool before trying again."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1079
@@ -652,7 +652,7 @@ msgid "A previous payment attempt for this order is still being processed. Pleas
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1091
-msgid "Paycenter §5: Recharge attempt (MerchantReference reused)."
+msgid "This payment reference has already been used."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1092
@@ -660,7 +660,7 @@ msgid "The payment could not be processed because this payment reference has alr
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1099
-msgid "Paycenter §5: Batch closing."
+msgid "ePay was closing its daily transactions. The customer can try again in a few minutes."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1100
@@ -668,7 +668,7 @@ msgid "The payment provider is finalising today's transactions. Please try again
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1107
-msgid "Paycenter §5: Temporary technical problem."
+msgid "ePay had a temporary technical problem."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1108
@@ -676,7 +676,7 @@ msgid "A temporary issue prevented the payment. Please try again in a few minute
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1117
-msgid "Paycenter §9: Anti-fraud review - detail withheld from customer by spec."
+msgid "ePay's fraud check stopped this payment. The customer was not told why, as ePay requires."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1118
@@ -684,7 +684,7 @@ msgid "Payment could not be authorised. Please try a different payment method."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1129
-msgid "Paycenter §5: Unclassified failure."
+msgid "The payment failed for an unknown reason."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1130
@@ -692,15 +692,15 @@ msgid "Payment could not be completed. Please try again or use a different payme
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1171
-msgid "Paycenter payment is not yet confirmed. Order placed on hold; check the bank result before cancelling or refunding."
+msgid "ePay has not confirmed this payment yet, so the order is on hold. Check the bank result before cancelling or refunding."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1173
-msgid "Paycenter §5: IRIS payment decline."
+msgid "The IRIS payment was declined."
 msgstr ""
 
 #: includes/class-epay-paycenter-handler.php:1175
-msgid "Paycenter §5: Issuer decline."
+msgid "The card's bank declined the payment."
 msgstr ""
 
 #. translators: 1: scenario label, 2: merchant reference, 3: response code, 4: response description, 5: support reference id.
@@ -763,7 +763,7 @@ msgid "Your card was declined. Please try a different card or contact your bank.
 msgstr ""
 
 #: includes/class-epay-paycenter-legacy-callback-compat.php:70
-msgid "The Papaki Piraeus Bank gateway is active and owns the WC_Piraeusbank_Gateway callback route. Deactivate Papaki before relying on this plugin's compatibility route, and do not switch gateways while a payment is in flight."
+msgid "The Papaki Piraeus Bank gateway is also active and receives payment results sent to the old address. Deactivate it before using this plugin in its place. Do not switch while a customer is paying."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:39
@@ -771,7 +771,7 @@ msgid "ePay payment"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:62
-msgid "No ePay attempts recorded for this order."
+msgid "This order has no ePay payment attempts."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:70
@@ -784,7 +784,7 @@ msgid "Not recorded"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:97
-msgid "Attempt amount"
+msgid "Amount"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:98
@@ -805,21 +805,21 @@ msgid "Open AdminTool"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:126
-msgid "Awaiting bank result"
+msgid "Waiting for the bank"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:127
-msgid "Check problem"
+msgid "The check did not work"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:142
-msgid "Payment reviews"
+msgid "Payment check"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:160
 #: includes/class-epay-paycenter-review-admin.php:101
 #: includes/class-epay-paycenter-review-admin.php:502
-msgid "No unreviewed payment exceptions."
+msgid "No payments need checking."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:248
@@ -831,31 +831,31 @@ msgid "Press Ctrl+C to copy"
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:250
-msgid "Testing callback URL…"
+msgid "Running the test…"
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:251
-msgid "Callback handler reached. This does not verify delivery from the bank."
+msgid "The test message arrived. This does not prove that messages from the bank also arrive."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:252
-msgid "The callback handler could not be verified."
+msgid "The test could not confirm that the message arrived."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:253
-msgid "Callback URL blocked by a host WAF / firewall. Real Paycenter callbacks will fail until this URL is whitelisted."
+msgid "Your server's firewall blocked the test message. Ask your hosting provider to allow this address, or real ePay results may not arrive."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:254
-msgid "Callback URL returned a server error. Inspect the WooCommerce → Status → Logs panel and your webserver error log."
+msgid "The shop returned an error. Check WooCommerce → Status → Logs and the server's error log."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:255
-msgid "No response received from the callback URL. Check DNS / loopback connectivity from this host."
+msgid "There was no reply. Ask your hosting provider to check DNS and loopback connections on this server."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:256
-msgid "The self-test could not reach the callback URL from this server."
+msgid "The test could not reach the shop from this server."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:257
@@ -863,27 +863,27 @@ msgid "HTTP status:"
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:258
-msgid "Response headers (filtered):"
+msgid "Reply headers (filtered):"
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:259
-msgid "Response body snippet:"
+msgid "Start of the reply:"
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:260
-msgid "Target URL:"
+msgid "Address tested:"
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:261
-msgid "Network error. The browser could not reach admin-ajax.php."
+msgid "Network error. Check your connection and try again."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:262
-msgid "Checking the bank with both supported channels…"
+msgid "Asking the bank…"
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:263
-msgid "Enter a successful ePay order ID first."
+msgid "First enter the ID of a successful ePay order."
 msgstr ""
 
 #: includes/class-epay-paycenter-plugin.php:264
@@ -915,23 +915,23 @@ msgid "ePay Paycenter for WooCommerce requires WooCommerce to be installed and a
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:141
-msgid "Choose an order paid through this ePay gateway."
+msgid "Choose an order that was paid through ePay."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:149
-msgid "Save the ePay merchant credentials before testing follow-up."
+msgid "Save the ePay login details before running this test."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:157
-msgid "No issued MerchantReference was found for this order."
+msgid "This order has no ePay reference."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:203
-msgid "Channel verified. Enable automatic reconciliation below and save the settings to start recovery."
+msgid "The test worked. Now turn on Automatic payment checks below and save the settings."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:211
-msgid "Neither ChannelType returned an approved transaction for that order. Confirm that the order is successful in the ePay AdminTool and try again."
+msgid "The bank did not return a successful payment for this order. Check that AdminTool shows it as successful, then try again."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:218
@@ -939,56 +939,56 @@ msgid "You are not allowed to manage WooCommerce payments."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:224
-msgid "Please wait before running the channel test again."
+msgid "Please wait a little before running the test again."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:255
-msgid "Automatic ePay reconciliation was not enabled. First verify the follow-up channel with a known successful order."
+msgid "Automatic payment checks were not turned on. First run the test with an order that was paid successfully."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:637
-msgid "Paycenter follow-up confirmed that every payment attempt was declined."
+msgid "ePay confirmed that every payment attempt was declined."
 msgstr ""
 
 #. translators: 1: reference, 2: method, 3: response code, 4: transaction time.
 #: includes/class-epay-paycenter-reconciliation.php:890
-msgid "ePay FOLLOW_UP confirmed payment. MerchantReference: %1$s; method: %2$s; ResponseCode: %3$s; transaction time: %4$s."
+msgid "An automatic check with ePay confirmed this payment. MerchantReference: %1$s; method: %2$s; ResponseCode: %3$s; transaction time: %4$s."
 msgstr ""
 
 #: includes/class-epay-paycenter-reconciliation.php:898
-msgid "Attention: this payment was recovered after the order had been cancelled or failed. Verify stock and fulfilment before dispatch."
+msgid "Attention: this payment was confirmed after the order was cancelled or failed. Check that you still have stock before sending the order."
 msgstr ""
 
 #. translators: %d: number of successful references.
 #: includes/class-epay-paycenter-reconciliation.php:959
-msgid "URGENT: ePay FOLLOW_UP found %d successful MerchantReferences for this order. Check the AdminTool for a possible duplicate charge before fulfilment."
+msgid "URGENT: ePay shows %d successful payments for this order. Check AdminTool for a possible double charge before sending the order."
 msgstr ""
 
 #. translators: 1: stock reservation in minutes, 2: bank-recheck window in hours.
 #: includes/class-epay-paycenter-reconciliation.php:1058
-msgid "ePay payment was not confirmed within the %1$d-minute stock reservation. The bank-recheck window is %2$d hours from each payment attempt."
+msgid "ePay did not confirm this payment within %1$d minutes, so the stock is no longer reserved. Automatic checks can continue for up to %2$d hours after each payment attempt."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:46
 #: includes/class-epay-paycenter-review-admin.php:143
 #: includes/class-epay-paycenter-review-admin.php:212
-msgid "ePay reviews"
+msgid "ePay checks"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:56
-msgid "All unreviewed"
+msgid "All to check"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:57
-msgid "Payment discrepancies"
+msgid "Paid, but needs attention"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:58
-msgid "Check problems"
+msgid "Technical problems"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:59
-msgid "Unconfirmed attempts"
+msgid "No result from the bank"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:60
@@ -996,7 +996,7 @@ msgid "Historical checks"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:61
-msgid "Reviewed cases"
+msgid "Already checked"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:90
@@ -1005,23 +1005,23 @@ msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:91
 #: includes/class-epay-paycenter-review-admin.php:230
-msgid "Review saved."
+msgid "Saved."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:92
 #: includes/class-epay-paycenter-review-admin.php:435
 #: includes/class-epay-paycenter-review.php:285
-msgid "Review could not be saved. Please try again."
+msgid "This could not be saved. Please try again."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:93
 #: includes/class-epay-paycenter-review-admin.php:230
-msgid "Some reviews were not saved. Check the remaining rows and try again."
+msgid "Some payments were not saved. Look at the ones still in the list and try again."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:94
 #: includes/class-epay-paycenter-review-admin.php:420
-msgid "Select unconfirmed or historical cases to review."
+msgid "Select payments marked No result from the bank or Historical checks."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:95
@@ -1029,11 +1029,11 @@ msgid "Reference copied."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:96
-msgid "Could not copy. Select and copy the reference manually."
+msgid "Could not copy. Select the reference and copy it yourself."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:97
-msgid "Review counts are unavailable. Refresh the page."
+msgid "The number of payments could not be loaded. Refresh the page."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:98
@@ -1045,37 +1045,37 @@ msgstr ""
 #. translators: %d: number of unreviewed exceptions, not distinct orders.
 #: includes/class-epay-paycenter-review-admin.php:100
 #: includes/class-epay-paycenter-review-admin.php:500
-msgid "Unreviewed cases: %d"
+msgid "Payments to check: %d"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:182
-msgid "Payment review status"
+msgid "ePay payment checks"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:184
 #: includes/class-epay-paycenter-review-admin.php:400
-msgid "Open ePay reviews"
+msgid "Open ePay checks"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:199
-msgid "Payment review status is unavailable. Ask the site administrator to check the gateway log."
+msgid "The payments to check could not be loaded. Ask the site administrator to look at the ePay log."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:206
 #: includes/class-epay-paycenter-review-admin.php:407
-msgid "You cannot review payments."
+msgid "You do not have permission to check payments."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:223
-msgid "Recovery status"
+msgid "Automatic check status"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:226
-msgid "Compare the evidence in AdminTool before marking a case reviewed. Reviewing does not change payments or orders."
+msgid "Check each payment in AdminTool before you mark it as checked. This does not change the payment or the order."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:245
-msgid "Review category"
+msgid "Show"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:249
@@ -1083,7 +1083,7 @@ msgid "Order number or ePay reference"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:249
-msgid "Search cases"
+msgid "Search payments"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:258
@@ -1092,7 +1092,7 @@ msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:258
 #: includes/class-epay-paycenter-review-admin.php:398
-msgid "Mark reviewed"
+msgid "Mark as checked"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:258
@@ -1100,15 +1100,15 @@ msgid "Apply"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:260
-msgid "Bulk review is available only for unconfirmed and historical cases."
+msgid "You can mark several at once only under No result from the bank and Historical checks."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:262
-msgid "Payment review cases"
+msgid "List of payments"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:262
-msgid "Select eligible cases on this page"
+msgid "Select all allowed on this page"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:262
@@ -1116,15 +1116,15 @@ msgid "Order / reference"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:262
-msgid "Reason for review"
+msgid "What happened"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:262
-msgid "Review"
+msgid "Action"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:267
-msgid "No cases on this page."
+msgid "No payments on this page."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:275
@@ -1132,7 +1132,7 @@ msgid "Refresh list"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:289
-msgid "cases"
+msgid "payments"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:299
@@ -1144,39 +1144,39 @@ msgid "Next page"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:324
-msgid "No final bank result. Check this reference in AdminTool before treating it as paid or unpaid."
+msgid "The bank gave no final result. Check AdminTool before treating this as paid or unpaid."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:325
-msgid "Bank confirmed payment, but the order is missing or cannot be fulfilled. Account for the payment in AdminTool."
+msgid "The bank confirmed this payment, but the order is missing or cannot be completed. Find the payment in AdminTool and decide how to handle it."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:326
-msgid "Bank confirmed payment for a trashed order. Review the payment before restoring or refunding the order."
+msgid "The bank confirmed this payment, but the order is in the trash. Check the payment before restoring or refunding the order."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:327
-msgid "Payment arrived after stock was released. Confirm stock and fulfilment before dispatch."
+msgid "This payment arrived after the stock was released. Check that you still have stock before sending the order."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:328
-msgid "More than one payment was detected. Compare the transactions in AdminTool before arranging a refund."
+msgid "More than one payment was found. Compare them in AdminTool before refunding."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:329
-msgid "Bank confirmed payment, but the order update failed. Check the gateway log and order status."
+msgid "The bank confirmed this payment, but the order was not updated. Check the order status and the ePay log."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:330
-msgid "A bank result could not be saved. Check the gateway log and AdminTool."
+msgid "The bank's result could not be saved. Check AdminTool and the ePay log."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:331
-msgid "The bank check could not finish. Check the gateway log and AdminTool."
+msgid "The bank check did not finish. Check AdminTool and the ePay log."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:333
-msgid "Review this payment in AdminTool."
+msgid "Check this payment in AdminTool."
 msgstr ""
 
 #. translators: %s: ePay reference.
@@ -1197,71 +1197,71 @@ msgid "Copy reference"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:395
-msgid "Reviewed (UTC):"
+msgid "Checked (UTC):"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:424
-msgid "Invalid review selection."
+msgid "This selection is not valid."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:483
-msgid "Automatic recovery: Enabled"
+msgid "Automatic checks: On"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:483
-msgid "Automatic recovery: Disabled"
+msgid "Automatic checks: Off"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:484
-msgid "Automatic recovery: Requires verification"
+msgid "Automatic checks: Test needed"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:487
-msgid "Pending-check status is unavailable. Ask the site administrator to check the gateway log."
+msgid "The payments waiting for a result could not be loaded. Ask the site administrator to look at the ePay log."
 msgstr ""
 
 #. translators: %d: number of payment attempts, not distinct orders.
 #: includes/class-epay-paycenter-review-admin.php:492
-msgid "Awaiting bank result: %d attempt"
-msgid_plural "Awaiting bank result: %d attempts"
+msgid "Waiting for the bank: %d payment attempt"
+msgid_plural "Waiting for the bank: %d payment attempts"
 msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-epay-paycenter-review-admin.php:505
-msgid "Automatic checks are not running. Ask the site administrator to review the gateway settings."
+msgid "Automatic checks are not running. Ask the site administrator to look at the ePay settings."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:507
-msgid "No recovery run is scheduled. Ask the site administrator to check WordPress scheduled tasks."
+msgid "No automatic check is planned. Ask the site administrator to look at the WordPress scheduled tasks."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:509
-msgid "Automatic checks are more than 15 minutes behind. Ask the site administrator to check WordPress scheduled tasks and the gateway log."
+msgid "Automatic checks are more than 15 minutes late. Ask the site administrator to look at the WordPress scheduled tasks and the ePay log."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:514
-msgid "No run recorded yet."
+msgid "No automatic check has finished yet."
 msgstr ""
 
 #. translators: %s: recovery run completion time in the site's timezone.
 #: includes/class-epay-paycenter-review-admin.php:519
-msgid "Last recovery run: %s"
+msgid "Last automatic check: %s"
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:525
-msgid "Completed with errors. Ask the site administrator to check the gateway log."
+msgid "Finished with errors. Ask the site administrator to look at the ePay log."
 msgstr ""
 
 #: includes/class-epay-paycenter-review-admin.php:526
-msgid "Completed without reported errors."
+msgid "Finished with no reported errors."
 msgstr ""
 
 #: includes/class-epay-paycenter-review.php:270
-msgid "This case is no longer available. Refresh the list."
+msgid "This payment is no longer in the list. Refresh the page."
 msgstr ""
 
 #: includes/class-epay-paycenter-review.php:275
-msgid "Review this case individually."
+msgid "This payment must be marked on its own."
 msgstr ""
 
 #: templates/redirect-form.php:16
@@ -1295,11 +1295,11 @@ msgid "Sent to ePay"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:115
-msgid "Verified ePay result"
+msgid "Confirmed ePay result"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:119
-msgid "Unverified ePay message"
+msgid "Unconfirmed ePay message"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:116
@@ -1311,11 +1311,11 @@ msgid "Payment confirmed"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:143
-msgid "Payment confirmed, needs review"
+msgid "Payment confirmed, but needs checking"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:144
-msgid "Recorded paid reference for this order."
+msgid "This is the payment recorded for this order."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:144
@@ -1327,7 +1327,7 @@ msgid "Payment declined"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:158
-msgid "ePay confirmed that this attempt was declined."
+msgid "ePay confirmed that this payment was declined."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:161
@@ -1335,7 +1335,7 @@ msgid "Check AdminTool before treating the order as paid or unpaid."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:166
-msgid "The last automatic check did not return a usable result."
+msgid "The last automatic check did not get a clear answer."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:172
@@ -1347,11 +1347,11 @@ msgid "Payment not confirmed"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:180
-msgid "Automatic checks ended without a final result."
+msgid "Automatic checks have ended without a final result."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:194
-msgid "No automatic check is scheduled."
+msgid "No automatic check is planned."
 msgstr ""
 
 #. translators: %s: start date in AdminTool's day/month/year format.
@@ -1369,7 +1369,7 @@ msgid "Failed 3D Secure checks are listed under error management (Διαχείρ
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:306
-msgid "Mark reviewed after checking. This only removes the case from ePay reviews; it does not change the payment or order."
+msgid "After checking this payment, click Mark as checked. This removes it from the ePay checks list. It does not change the payment or the order."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:145
@@ -1377,7 +1377,7 @@ msgid "Payment confirmed, order not updated"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:146
-msgid "ePay confirmed this payment, but the order update failed. Check the gateway log and order status."
+msgid "ePay confirmed this payment, but the order was not updated. Check the order status and the ePay log."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:169
@@ -1385,23 +1385,31 @@ msgid "Order marked as paid"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:170
-msgid "No confirmed ePay payment is stored for this attempt."
+msgid "The shop has no confirmation from ePay for this attempt."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:186
-msgid "Payment not confirmed: unverified message received"
+msgid "Payment not confirmed: message could not be verified"
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:187
-msgid "The customer came back with a message that ePay did not sign, so it is not proof."
+msgid "The customer came back with a message, but we cannot be sure it is from ePay. It does not prove what happened."
 msgstr ""
 
 #: includes/class-epay-paycenter-order-admin.php:194
-msgid "ePay has not returned a final result. Automatic checks are continuing."
+msgid "ePay has not given a final result yet. Automatic checks are continuing."
 msgstr ""
 
 #. translators: %s: local date and time.
 #: includes/class-epay-paycenter-order-admin.php:221
 #, php-format
 msgid "next on %s"
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php
+msgid "Staff marked this payment as checked. The result is not saved here. If you are not sure, look in AdminTool before you change the order."
+msgstr ""
+
+#: includes/class-epay-paycenter-order-admin.php
+msgid "Done. There is nothing left to check on this order."
 msgstr ""

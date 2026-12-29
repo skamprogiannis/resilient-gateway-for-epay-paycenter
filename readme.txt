@@ -168,7 +168,7 @@ policies and restrict access to orders, logs, backups, and AdminTool records.
 4. Register the integration values displayed by the plugin with Euronet
    Merchant Services. Confirm the site's current URL and outbound server IP
    with the hosting provider.
-5. Run **Test callback URL**. The test checks loopback reachability and common
+5. Run **Run the test** under **Test for blocked results**. The test checks loopback reachability and common
    host-WAF interception; it does not prove that Paycenter itself can deliver a
    callback.
 6. Complete the test cases required by the Paycenter onboarding documentation
@@ -209,9 +209,9 @@ bounded checks within the configured recovery window (48 hours by default).
 Only an exact approved bank result calls
 WooCommerce's normal `payment_complete()` path. Late, detached, unresolved,
 locally unpersisted, or possibly duplicated payments produce a review case.
-WooCommerce → ePay reviews separates payment discrepancies, technical check
-problems, unconfirmed attempts, and Historical checks. Search by order number
-or MerchantReference; the Orders navigation links to the unreviewed case count.
+WooCommerce → ePay checks groups payments as Paid, but needs attention;
+Technical problems; No result from the bank; and Historical checks. Search by order
+number or MerchantReference; the Orders navigation links to the open case count.
 Recovery status and the last worker run are available on the review page and
 gateway settings. An empty queue does not prove that every payment was checked.
 
@@ -229,10 +229,10 @@ For a manually processed order with no bank evidence, a verified approval adds
 the payment evidence without repeating payment completion, stock reduction,
 or customer emails. Incomplete results never establish payment or nonpayment.
 
-Mark reviewed saves an acknowledgement without reloading the page or changing
+Mark as checked saves an acknowledgement without reloading the page or changing
 payment, stock, recovery, or order data. Bulk review is limited to explicitly
 selected unconfirmed and historical cases. Discrepancies and technical problems
-require individual review. Saved cases remain in Reviewed cases. The review
+require individual review. Saved cases remain in Already checked. The review
 page also supports normal form submission when JavaScript is unavailable.
 An existing staff acknowledgement remains preserved if the same case is rechecked.
 

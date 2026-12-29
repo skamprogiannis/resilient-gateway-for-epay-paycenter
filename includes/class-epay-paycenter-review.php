@@ -267,12 +267,12 @@ final class Epay_Paycenter_Review {
 		foreach ( array_unique( $keys ) as $key ) {
 			$case = $cases[ $key ] ?? null;
 			if ( ! $case || 'resolved' === $case['group'] ) {
-				$result['errors'][ $key ] = __( 'This case is no longer available. Refresh the list.', 'resilient-gateway-for-epay-paycenter' );
+				$result['errors'][ $key ] = __( 'This payment is no longer in the list. Refresh the page.', 'resilient-gateway-for-epay-paycenter' );
 				continue;
 			}
 			$item = $case['item'];
 			if ( $bulk && ( 'unresolved' !== $item['type'] || ! in_array( $case['group'], array( 'unconfirmed', 'historical', 'reviewed' ), true ) ) ) {
-				$result['errors'][ $key ] = __( 'Review this case individually.', 'resilient-gateway-for-epay-paycenter' );
+				$result['errors'][ $key ] = __( 'This payment must be marked on its own.', 'resilient-gateway-for-epay-paycenter' );
 				continue;
 			}
 			if ( '' === $item['reviewed_at'] ) {
@@ -282,7 +282,7 @@ final class Epay_Paycenter_Review {
 			if ( self::save_item( $key, $item, true ) ) {
 				$result['saved'][] = $key;
 			} else {
-				$result['errors'][ $key ] = __( 'Review could not be saved. Please try again.', 'resilient-gateway-for-epay-paycenter' );
+				$result['errors'][ $key ] = __( 'This could not be saved. Please try again.', 'resilient-gateway-for-epay-paycenter' );
 			}
 		}
 		return $result;

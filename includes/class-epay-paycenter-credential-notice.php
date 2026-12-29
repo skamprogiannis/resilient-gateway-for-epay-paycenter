@@ -75,7 +75,7 @@ final class Epay_Paycenter_Credential_Notice {
 		echo '<div class="notice notice-error">';
 		echo '<p><strong>' . esc_html__( 'ePay Paycenter: payments are failing', 'resilient-gateway-for-epay-paycenter' ) . '</strong></p>';
 		echo '<p>' . esc_html__(
-			'The bank rejected this store\'s Ticketing Web Service credentials (ResultCode 100, Authentication Error). No payment can be started while this lasts: every customer choosing this payment method will see a failure. Check the Username and Password on the gateway settings screen against the values issued by Euronet Merchant Services, and remember that the environment (Test / Live) has its own separate credentials.',
+			'ePay rejected this shop\'s username or password (code 100), so customers cannot pay with ePay. Compare the Username and Password in the ePay settings with the ones from Euronet Merchant Services. Test and live accounts have different ones.',
 			'resilient-gateway-for-epay-paycenter'
 		) . '</p>';
 		echo '<p>' . esc_html(
@@ -87,9 +87,9 @@ final class Epay_Paycenter_Credential_Notice {
 			)
 		) . '</p>';
 		echo '<p><a class="button button-primary" href="' . esc_url( $settings_url ) . '">'
-			. esc_html__( 'Check the gateway credentials', 'resilient-gateway-for-epay-paycenter' )
+			. esc_html__( 'Open ePay settings', 'resilient-gateway-for-epay-paycenter' )
 			. '</a></p>';
-		echo '<p><em>' . esc_html__( 'This notice disappears on its own as soon as a payment is successfully started, so there is nothing to dismiss once the credentials are corrected.', 'resilient-gateway-for-epay-paycenter' ) . '</em></p>';
+		echo '<p><em>' . esc_html__( 'This message goes away by itself once a payment starts successfully.', 'resilient-gateway-for-epay-paycenter' ) . '</em></p>';
 		echo '</div>';
 	}
 }

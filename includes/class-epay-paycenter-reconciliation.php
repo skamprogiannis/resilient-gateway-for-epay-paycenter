@@ -175,7 +175,7 @@ final class Epay_Paycenter_Reconciliation {
 		if ( ! $order instanceof WC_Order || EPAY_PAYCENTER_GATEWAY_ID !== $order->get_payment_method() ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Choose an order paid through this ePay gateway.', 'resilient-gateway-for-epay-paycenter' ),
+				'message' => __( 'Choose an order that was paid through ePay.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
 
@@ -183,7 +183,7 @@ final class Epay_Paycenter_Reconciliation {
 		if ( ! $client->is_configured() ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Save the ePay merchant credentials before testing follow-up.', 'resilient-gateway-for-epay-paycenter' ),
+				'message' => __( 'Save the ePay login details before running this test.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
 
@@ -191,7 +191,7 @@ final class Epay_Paycenter_Reconciliation {
 		if ( empty( $references ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'No issued MerchantReference was found for this order.', 'resilient-gateway-for-epay-paycenter' ),
+				'message' => __( 'This order has no ePay reference.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
 
@@ -237,7 +237,7 @@ final class Epay_Paycenter_Reconciliation {
 					'response_code'   => (string) $result['response_code'],
 					'payment_method'  => (string) $result['payment_method'],
 					'transaction_at'  => (string) $result['transaction_at'],
-					'message'         => __( 'Channel verified. Enable automatic reconciliation below and save the settings to start recovery.', 'resilient-gateway-for-epay-paycenter' ),
+					'message'         => __( 'The test worked. Now turn on Automatic payment checks below and save the settings.', 'resilient-gateway-for-epay-paycenter' ),
 				);
 			}
 		}
@@ -245,7 +245,7 @@ final class Epay_Paycenter_Reconciliation {
 		return array(
 			'success'         => false,
 			'tested_channels' => $tested,
-			'message'         => __( 'Neither ChannelType returned an approved transaction for that order. Confirm that the order is successful in the ePay AdminTool and try again.', 'resilient-gateway-for-epay-paycenter' ),
+			'message'         => __( 'The bank did not return a successful payment for this order. Check that AdminTool shows it as successful, then try again.', 'resilient-gateway-for-epay-paycenter' ),
 		);
 	}
 
@@ -258,7 +258,7 @@ final class Epay_Paycenter_Reconciliation {
 
 		$rate_key = 'epay_follow_up_test_' . get_current_user_id();
 		if ( get_transient( $rate_key ) ) {
-			wp_send_json_error( array( 'message' => __( 'Please wait before running the channel test again.', 'resilient-gateway-for-epay-paycenter' ) ), 429 );
+			wp_send_json_error( array( 'message' => __( 'Please wait a little before running the test again.', 'resilient-gateway-for-epay-paycenter' ) ), 429 );
 		}
 		set_transient( $rate_key, 1, 20 );
 
@@ -289,7 +289,7 @@ final class Epay_Paycenter_Reconciliation {
 			delete_option( self::ACTIVE_OPTION );
 			self::unschedule();
 			if ( class_exists( 'WC_Admin_Settings' ) ) {
-				WC_Admin_Settings::add_error( __( 'Automatic ePay reconciliation was not enabled. First verify the follow-up channel with a known successful order.', 'resilient-gateway-for-epay-paycenter' ) );
+				WC_Admin_Settings::add_error( __( 'Automatic payment checks were not turned on. First run the test with an order that was paid successfully.', 'resilient-gateway-for-epay-paycenter' ) );
 			}
 			return;
 		}
@@ -719,7 +719,7 @@ final class Epay_Paycenter_Reconciliation {
 				&& $summary['declined'] > 0
 				&& 0 === self::open_attempt_count( $order_id )
 				&& $order->has_status( array( 'pending', 'on-hold' ) ) ) {
-				$order->update_status( 'failed', __( 'Paycenter follow-up confirmed that every payment attempt was declined.', 'resilient-gateway-for-epay-paycenter' ) );
+				$order->update_status( 'failed', __( 'ePay confirmed that every payment attempt was declined.', 'resilient-gateway-for-epay-paycenter' ) );
 				$order->save();
 			}
 
@@ -980,7 +980,7 @@ final class Epay_Paycenter_Reconciliation {
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: reference, 2: method, 3: response code, 4: transaction time. */
-					__( 'ePay FOLLOW_UP confirmed payment. MerchantReference: %1$s; method: %2$s; ResponseCode: %3$s; transaction time: %4$s.', 'resilient-gateway-for-epay-paycenter' ),
+					__( 'An automatic check with ePay confirmed this payment. MerchantReference: %1$s; method: %2$s; ResponseCode: %3$s; transaction time: %4$s.', 'resilient-gateway-for-epay-paycenter' ),
 					$reference,
 					'' !== (string) $result['payment_method'] ? (string) $result['payment_method'] : '-',
 					(string) $result['response_code'],
@@ -988,7 +988,7 @@ final class Epay_Paycenter_Reconciliation {
 				)
 			);
 			if ( $late ) {
-				$order->add_order_note( __( 'Attention: this payment was recovered after the order had been cancelled or failed. Verify stock and fulfilment before dispatch.', 'resilient-gateway-for-epay-paycenter' ) );
+				$order->add_order_note( __( 'Attention: this payment was confirmed after the order was cancelled or failed. Check that you still have stock before sending the order.', 'resilient-gateway-for-epay-paycenter' ) );
 				Epay_Paycenter_Review::record( 'late_paid', $order->get_id(), $reference );
 			}
 			$order->save();
@@ -1073,7 +1073,7 @@ final class Epay_Paycenter_Reconciliation {
 		$order->add_order_note(
 			sprintf(
 				/* translators: %d: number of successful references. */
-				__( 'URGENT: ePay FOLLOW_UP found %d successful MerchantReferences for this order. Check the AdminTool for a possible duplicate charge before fulfilment.', 'resilient-gateway-for-epay-paycenter' ),
+				__( 'URGENT: ePay shows %d successful payments for this order. Check AdminTool for a possible double charge before sending the order.', 'resilient-gateway-for-epay-paycenter' ),
 				(int) $paid_count
 			)
 		);
@@ -1200,7 +1200,7 @@ final class Epay_Paycenter_Reconciliation {
 				'cancelled',
 				sprintf(
 					/* translators: 1: stock reservation in minutes, 2: bank-recheck window in hours. */
-					__( 'ePay payment was not confirmed within the %1$d-minute stock reservation. The bank-recheck window is %2$d hours from each payment attempt.', 'resilient-gateway-for-epay-paycenter' ),
+					__( 'ePay did not confirm this payment within %1$d minutes, so the stock is no longer reserved. Automatic checks can continue for up to %2$d hours after each payment attempt.', 'resilient-gateway-for-epay-paycenter' ),
 					self::stock_hold_minutes(),
 					self::window_hours()
 				)

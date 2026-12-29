@@ -43,7 +43,7 @@ final class Epay_Paycenter_Review_Admin {
 
 	/** Register the native WooCommerce submenu. */
 	public function menu(): void {
-		add_submenu_page( 'woocommerce', __( 'ePay reviews', 'resilient-gateway-for-epay-paycenter' ), __( 'ePay reviews', 'resilient-gateway-for-epay-paycenter' ), 'manage_woocommerce', self::PAGE, array( $this, 'render' ) );
+		add_submenu_page( 'woocommerce', __( 'ePay checks', 'resilient-gateway-for-epay-paycenter' ), __( 'ePay checks', 'resilient-gateway-for-epay-paycenter' ), 'manage_woocommerce', self::PAGE, array( $this, 'render' ) );
 	}
 
 	/**
@@ -53,12 +53,12 @@ final class Epay_Paycenter_Review_Admin {
 	 */
 	public static function labels(): array {
 		return array(
-			'all'         => __( 'All unreviewed', 'resilient-gateway-for-epay-paycenter' ),
-			'payments'    => __( 'Payment discrepancies', 'resilient-gateway-for-epay-paycenter' ),
-			'problems'    => __( 'Check problems', 'resilient-gateway-for-epay-paycenter' ),
-			'unconfirmed' => __( 'Unconfirmed attempts', 'resilient-gateway-for-epay-paycenter' ),
+			'all'         => __( 'All to check', 'resilient-gateway-for-epay-paycenter' ),
+			'payments'    => __( 'Paid, but needs attention', 'resilient-gateway-for-epay-paycenter' ),
+			'problems'    => __( 'Technical problems', 'resilient-gateway-for-epay-paycenter' ),
+			'unconfirmed' => __( 'No result from the bank', 'resilient-gateway-for-epay-paycenter' ),
 			'historical'  => __( 'Historical checks', 'resilient-gateway-for-epay-paycenter' ),
-			'reviewed'    => __( 'Reviewed cases', 'resilient-gateway-for-epay-paycenter' ),
+			'reviewed'    => __( 'Already checked', 'resilient-gateway-for-epay-paycenter' ),
 		);
 	}
 
@@ -88,17 +88,17 @@ final class Epay_Paycenter_Review_Admin {
 				'nonce'   => wp_create_nonce( 'epay_paycenter_review' ),
 				'strings' => array(
 					'saving'       => __( 'Saving…', 'resilient-gateway-for-epay-paycenter' ),
-					'saved'        => __( 'Review saved.', 'resilient-gateway-for-epay-paycenter' ),
-					'failed'       => __( 'Review could not be saved. Please try again.', 'resilient-gateway-for-epay-paycenter' ),
-					'partial'      => __( 'Some reviews were not saved. Check the remaining rows and try again.', 'resilient-gateway-for-epay-paycenter' ),
-					'select'       => __( 'Select unconfirmed or historical cases to review.', 'resilient-gateway-for-epay-paycenter' ),
+					'saved'        => __( 'Saved.', 'resilient-gateway-for-epay-paycenter' ),
+					'failed'       => __( 'This could not be saved. Please try again.', 'resilient-gateway-for-epay-paycenter' ),
+					'partial'      => __( 'Some payments were not saved. Look at the ones still in the list and try again.', 'resilient-gateway-for-epay-paycenter' ),
+					'select'       => __( 'Select payments marked No result from the bank or Historical checks.', 'resilient-gateway-for-epay-paycenter' ),
 					'copied'       => __( 'Reference copied.', 'resilient-gateway-for-epay-paycenter' ),
-					'copyFailed'   => __( 'Could not copy. Select and copy the reference manually.', 'resilient-gateway-for-epay-paycenter' ),
-					'countsFailed' => __( 'Review counts are unavailable. Refresh the page.', 'resilient-gateway-for-epay-paycenter' ),
+					'copyFailed'   => __( 'Could not copy. Select the reference and copy it yourself.', 'resilient-gateway-for-epay-paycenter' ),
+					'countsFailed' => __( 'The number of payments could not be loaded. Refresh the page.', 'resilient-gateway-for-epay-paycenter' ),
 					'unavailable'  => __( 'unavailable', 'resilient-gateway-for-epay-paycenter' ),
 					/* translators: %d: number of unreviewed cases. */
-					'unreviewed'   => __( 'Unreviewed cases: %d', 'resilient-gateway-for-epay-paycenter' ),
-					'none'         => __( 'No unreviewed payment exceptions.', 'resilient-gateway-for-epay-paycenter' ),
+					'unreviewed'   => __( 'Payments to check: %d', 'resilient-gateway-for-epay-paycenter' ),
+					'none'         => __( 'No payments need checking.', 'resilient-gateway-for-epay-paycenter' ),
 				),
 			)
 		);
@@ -140,7 +140,7 @@ final class Epay_Paycenter_Review_Admin {
 			$count = __( 'unavailable', 'resilient-gateway-for-epay-paycenter' );
 			Epay_Paycenter_Logger::error( 'Could not read payment review status.' );
 		}
-		$views['epay_reviews'] = '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'ePay reviews', 'resilient-gateway-for-epay-paycenter' ) . ' (<span data-epay-count="all">' . esc_html( $count ) . '</span>)</a>';
+		$views['epay_reviews'] = '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'ePay checks', 'resilient-gateway-for-epay-paycenter' ) . ' (<span data-epay-count="all">' . esc_html( $count ) . '</span>)</a>';
 		return $views;
 	}
 
@@ -179,9 +179,9 @@ final class Epay_Paycenter_Review_Admin {
 		if ( EPAY_PAYCENTER_GATEWAY_ID !== self::query( 'section' ) || ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		echo '<section class="epay-paycenter-review epay-review-health"><h2>' . esc_html__( 'Payment review status', 'resilient-gateway-for-epay-paycenter' ) . '</h2>';
+		echo '<section class="epay-paycenter-review epay-review-health"><h2>' . esc_html__( 'ePay payment checks', 'resilient-gateway-for-epay-paycenter' ) . '</h2>';
 		$this->health();
-		echo '<p><a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Open ePay reviews', 'resilient-gateway-for-epay-paycenter' ) . '</a></p></section>';
+		echo '<p><a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Open ePay checks', 'resilient-gateway-for-epay-paycenter' ) . '</a></p></section>';
 	}
 
 	/** Render errors explicitly instead of displaying a false all-clear. */
@@ -196,20 +196,20 @@ final class Epay_Paycenter_Review_Admin {
 
 	/** Local data-read failure shared by the review surfaces. */
 	public static function unavailable(): void {
-		echo '<p role="alert">' . esc_html__( 'Payment review status is unavailable. Ask the site administrator to check the gateway log.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+		echo '<p role="alert">' . esc_html__( 'The payments to check could not be loaded. Ask the site administrator to look at the ePay log.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
 		Epay_Paycenter_Logger::error( 'Could not read payment review status.' );
 	}
 
 	/** Render the paginated native review table. */
 	public function render(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'You cannot review payments.', 'resilient-gateway-for-epay-paycenter' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You do not have permission to check payments.', 'resilient-gateway-for-epay-paycenter' ), '', array( 'response' => 403 ) );
 		}
 		$labels = self::labels();
 		$group  = self::query( 'review_group' );
 		$group  = isset( $labels[ $group ] ) ? $group : 'all';
 		$search = self::query( 's' );
-		echo '<div class="wrap epay-paycenter-review"><h1>' . esc_html__( 'ePay reviews', 'resilient-gateway-for-epay-paycenter' ) . '</h1>';
+		echo '<div class="wrap epay-paycenter-review"><h1>' . esc_html__( 'ePay checks', 'resilient-gateway-for-epay-paycenter' ) . '</h1>';
 		try {
 			$cases  = Epay_Paycenter_Review::cases();
 			$counts = self::counts( $cases );
@@ -220,14 +220,14 @@ final class Epay_Paycenter_Review_Admin {
 			return;
 		}
 		$needs_attention = null === $status['awaiting'] || ! $status['enabled'] || ! $status['scheduled'] || $status['overdue'] || ! empty( $status['last_run']['errors'] );
-		echo '<details class="epay-review-health"' . ( $needs_attention ? ' open' : '' ) . '><summary>' . esc_html__( 'Recovery status', 'resilient-gateway-for-epay-paycenter' ) . '</summary>';
+		echo '<details class="epay-review-health"' . ( $needs_attention ? ' open' : '' ) . '><summary>' . esc_html__( 'Automatic check status', 'resilient-gateway-for-epay-paycenter' ) . '</summary>';
 		self::render_status( $status, $counts['all'] );
 		echo '</details>';
-		echo '<p>' . esc_html__( 'Compare the evidence in AdminTool before marking a case reviewed. Reviewing does not change payments or orders.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+		echo '<p>' . esc_html__( 'Check each payment in AdminTool before you mark it as checked. This does not change the payment or the order.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
 		$saved  = absint( self::query( 'saved' ) );
 		$failed = absint( self::query( 'failed' ) );
 		if ( $saved || $failed ) {
-			echo '<p role="status">' . esc_html( $failed ? __( 'Some reviews were not saved. Check the remaining rows and try again.', 'resilient-gateway-for-epay-paycenter' ) : __( 'Review saved.', 'resilient-gateway-for-epay-paycenter' ) ) . '</p>';
+			echo '<p role="status">' . esc_html( $failed ? __( 'Some payments were not saved. Look at the ones still in the list and try again.', 'resilient-gateway-for-epay-paycenter' ) : __( 'Saved.', 'resilient-gateway-for-epay-paycenter' ) ) . '</p>';
 		}
 		echo '<ul class="subsubsub epay-review-filters">';
 		$index = 0;
@@ -242,11 +242,11 @@ final class Epay_Paycenter_Review_Admin {
 			) . '"' . ( $name === $group ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $label ) . ' (<span data-epay-count="' . esc_attr( $name ) . '">' . absint( $counts[ $name ] ) . '</span>)</a></li>';
 		}
 		echo '</ul><form method="get" class="epay-review-search"><input type="hidden" name="page" value="' . esc_attr( self::PAGE ) . '">';
-		echo '<div class="epay-review-category"><label for="epay-review-category">' . esc_html__( 'Review category', 'resilient-gateway-for-epay-paycenter' ) . '</label><select id="epay-review-category" name="review_group">';
+		echo '<div class="epay-review-category"><label for="epay-review-category">' . esc_html__( 'Show', 'resilient-gateway-for-epay-paycenter' ) . '</label><select id="epay-review-category" name="review_group">';
 		foreach ( $labels as $name => $label ) {
 			echo '<option value="' . esc_attr( $name ) . '" data-review-option="' . esc_attr( $name ) . '" data-label="' . esc_attr( $label ) . '"' . selected( $group, $name, false ) . '>' . esc_html( $label ) . ' (' . absint( $counts[ $name ] ) . ')</option>';
 		}
-		echo '</select></div><p class="search-box"><label class="screen-reader-text" for="epay-review-search">' . esc_html__( 'Order number or ePay reference', 'resilient-gateway-for-epay-paycenter' ) . '</label><input id="epay-review-search" type="search" name="s" value="' . esc_attr( $search ) . '"><button class="button" type="submit">' . esc_html__( 'Search cases', 'resilient-gateway-for-epay-paycenter' ) . '</button></p></form>';
+		echo '</select></div><p class="search-box"><label class="screen-reader-text" for="epay-review-search">' . esc_html__( 'Order number or ePay reference', 'resilient-gateway-for-epay-paycenter' ) . '</label><input id="epay-review-search" type="search" name="s" value="' . esc_attr( $search ) . '"><button class="button" type="submit">' . esc_html__( 'Search payments', 'resilient-gateway-for-epay-paycenter' ) . '</button></p></form>';
 		$filtered = self::filter( $cases, $group, $search );
 		$total    = count( $filtered );
 		$pages    = max( 1, (int) ceil( $total / self::PAGE_SIZE ) );
@@ -255,16 +255,16 @@ final class Epay_Paycenter_Review_Admin {
 		echo '<form class="epay-review-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-review-page="' . absint( $page ) . '" data-page-size="' . absint( self::PAGE_SIZE ) . '">';
 		echo '<input type="hidden" name="action" value="epay_paycenter_review"><input type="hidden" name="review_group" value="' . esc_attr( $group ) . '"><input type="hidden" name="s" value="' . esc_attr( $search ) . '"><input type="hidden" name="paged" value="' . absint( $page ) . '">';
 		wp_nonce_field( 'epay_paycenter_review' );
-		echo '<div class="tablenav top"><div class="alignleft actions bulkactions"><label class="screen-reader-text" for="epay-review-bulk">' . esc_html__( 'Bulk actions', 'resilient-gateway-for-epay-paycenter' ) . '</label><select id="epay-review-bulk" name="bulk_action"><option value="">' . esc_html__( 'Bulk actions', 'resilient-gateway-for-epay-paycenter' ) . '</option><option value="review">' . esc_html__( 'Mark reviewed', 'resilient-gateway-for-epay-paycenter' ) . '</option></select> <button class="button" type="submit">' . esc_html__( 'Apply', 'resilient-gateway-for-epay-paycenter' ) . '</button></div>';
+		echo '<div class="tablenav top"><div class="alignleft actions bulkactions"><label class="screen-reader-text" for="epay-review-bulk">' . esc_html__( 'Bulk actions', 'resilient-gateway-for-epay-paycenter' ) . '</label><select id="epay-review-bulk" name="bulk_action"><option value="">' . esc_html__( 'Bulk actions', 'resilient-gateway-for-epay-paycenter' ) . '</option><option value="review">' . esc_html__( 'Mark as checked', 'resilient-gateway-for-epay-paycenter' ) . '</option></select> <button class="button" type="submit">' . esc_html__( 'Apply', 'resilient-gateway-for-epay-paycenter' ) . '</button></div>';
 		self::pagination( $page, $pages, $total, $group, $search );
-		echo '</div><p class="description epay-review-bulk-help">' . esc_html__( 'Bulk review is available only for unconfirmed and historical cases.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+		echo '</div><p class="description epay-review-bulk-help">' . esc_html__( 'You can mark several at once only under No result from the bank and Historical checks.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
 		echo '<p class="epay-review-feedback" role="status" aria-live="polite" tabindex="-1"></p>';
-		echo '<table class="wp-list-table widefat fixed striped epay-review-table"><caption class="screen-reader-text">' . esc_html__( 'Payment review cases', 'resilient-gateway-for-epay-paycenter' ) . '</caption><thead><tr><td class="check-column"><input type="checkbox" class="epay-review-select-all" aria-label="' . esc_attr__( 'Select eligible cases on this page', 'resilient-gateway-for-epay-paycenter' ) . '"> <span class="epay-mobile-select-label">' . esc_html__( 'Select eligible cases on this page', 'resilient-gateway-for-epay-paycenter' ) . '</span></td><th scope="col">' . esc_html__( 'Order / reference', 'resilient-gateway-for-epay-paycenter' ) . '</th><th scope="col">' . esc_html__( 'Reason for review', 'resilient-gateway-for-epay-paycenter' ) . '</th><th scope="col" class="epay-review-action-column">' . esc_html__( 'Review', 'resilient-gateway-for-epay-paycenter' ) . '</th></tr></thead><tbody>';
+		echo '<table class="wp-list-table widefat fixed striped epay-review-table"><caption class="screen-reader-text">' . esc_html__( 'List of payments', 'resilient-gateway-for-epay-paycenter' ) . '</caption><thead><tr><td class="check-column"><input type="checkbox" class="epay-review-select-all" aria-label="' . esc_attr__( 'Select all allowed on this page', 'resilient-gateway-for-epay-paycenter' ) . '"> <span class="epay-mobile-select-label">' . esc_html__( 'Select all allowed on this page', 'resilient-gateway-for-epay-paycenter' ) . '</span></td><th scope="col">' . esc_html__( 'Order / reference', 'resilient-gateway-for-epay-paycenter' ) . '</th><th scope="col">' . esc_html__( 'What happened', 'resilient-gateway-for-epay-paycenter' ) . '</th><th scope="col" class="epay-review-action-column">' . esc_html__( 'Action', 'resilient-gateway-for-epay-paycenter' ) . '</th></tr></thead><tbody>';
 		foreach ( $visible as $key => $review_case ) {
 			self::row( $key, $review_case );
 		}
 		echo '</tbody></table>';
-		echo '<p class="epay-review-empty"' . ( $visible ? ' hidden' : '' ) . '>' . esc_html__( 'No cases on this page.', 'resilient-gateway-for-epay-paycenter' ) . ' <a href="' . esc_url(
+		echo '<p class="epay-review-empty"' . ( $visible ? ' hidden' : '' ) . '>' . esc_html__( 'No payments on this page.', 'resilient-gateway-for-epay-paycenter' ) . ' <a href="' . esc_url(
 			self::url(
 				array(
 					'review_group' => $group,
@@ -286,7 +286,7 @@ final class Epay_Paycenter_Review_Admin {
 	 * @param string $search Search term.
 	 */
 	private static function pagination( int $page, int $pages, int $total, string $group, string $search ): void {
-		echo '<div class="tablenav-pages"><span class="displaying-num"><span data-review-total>' . absint( $total ) . '</span> ' . esc_html__( 'cases', 'resilient-gateway-for-epay-paycenter' ) . '</span><span class="pagination-links">';
+		echo '<div class="tablenav-pages"><span class="displaying-num"><span data-review-total>' . absint( $total ) . '</span> ' . esc_html__( 'payments', 'resilient-gateway-for-epay-paycenter' ) . '</span><span class="pagination-links">';
 		if ( $page > 1 ) {
 			echo '<a class="button" href="' . esc_url(
 				self::url(
@@ -321,16 +321,16 @@ final class Epay_Paycenter_Review_Admin {
 	 */
 	public static function reason( string $type ): string {
 		$reasons = array(
-			'unresolved'           => __( 'No final bank result. Check this reference in AdminTool before treating it as paid or unpaid.', 'resilient-gateway-for-epay-paycenter' ),
-			'missing_paid'         => __( 'Bank confirmed payment, but the order is missing or cannot be fulfilled. Account for the payment in AdminTool.', 'resilient-gateway-for-epay-paycenter' ),
-			'trash_paid'           => __( 'Bank confirmed payment for a trashed order. Review the payment before restoring or refunding the order.', 'resilient-gateway-for-epay-paycenter' ),
-			'late_paid'            => __( 'Payment arrived after stock was released. Confirm stock and fulfilment before dispatch.', 'resilient-gateway-for-epay-paycenter' ),
-			'double_paid'          => __( 'More than one payment was detected. Compare the transactions in AdminTool before arranging a refund.', 'resilient-gateway-for-epay-paycenter' ),
-			'settlement_error'     => __( 'Bank confirmed payment, but the order update failed. Check the gateway log and order status.', 'resilient-gateway-for-epay-paycenter' ),
-			'database_error'       => __( 'A bank result could not be saved. Check the gateway log and AdminTool.', 'resilient-gateway-for-epay-paycenter' ),
-			'reconciliation_error' => __( 'The bank check could not finish. Check the gateway log and AdminTool.', 'resilient-gateway-for-epay-paycenter' ),
+			'unresolved'           => __( 'The bank gave no final result. Check AdminTool before treating this as paid or unpaid.', 'resilient-gateway-for-epay-paycenter' ),
+			'missing_paid'         => __( 'The bank confirmed this payment, but the order is missing or cannot be completed. Find the payment in AdminTool and decide how to handle it.', 'resilient-gateway-for-epay-paycenter' ),
+			'trash_paid'           => __( 'The bank confirmed this payment, but the order is in the trash. Check the payment before restoring or refunding the order.', 'resilient-gateway-for-epay-paycenter' ),
+			'late_paid'            => __( 'This payment arrived after the stock was released. Check that you still have stock before sending the order.', 'resilient-gateway-for-epay-paycenter' ),
+			'double_paid'          => __( 'More than one payment was found. Compare them in AdminTool before refunding.', 'resilient-gateway-for-epay-paycenter' ),
+			'settlement_error'     => __( 'The bank confirmed this payment, but the order was not updated. Check the order status and the ePay log.', 'resilient-gateway-for-epay-paycenter' ),
+			'database_error'       => __( 'The bank\'s result could not be saved. Check AdminTool and the ePay log.', 'resilient-gateway-for-epay-paycenter' ),
+			'reconciliation_error' => __( 'The bank check did not finish. Check AdminTool and the ePay log.', 'resilient-gateway-for-epay-paycenter' ),
 		);
-		return $reasons[ $type ] ?? __( 'Review this payment in AdminTool.', 'resilient-gateway-for-epay-paycenter' );
+		return $reasons[ $type ] ?? __( 'Check this payment in AdminTool.', 'resilient-gateway-for-epay-paycenter' );
 	}
 
 	/**
@@ -392,19 +392,19 @@ final class Epay_Paycenter_Review_Admin {
 	public static function review_action( string $key, array $review_case, bool $in_review_form ): void {
 		$item = $review_case['item'];
 		if ( '' !== $item['reviewed_at'] ) {
-			echo '<p>' . esc_html__( 'Reviewed (UTC):', 'resilient-gateway-for-epay-paycenter' ) . ' ' . esc_html( $item['reviewed_at'] ) . '</p>';
+			echo '<p>' . esc_html__( 'Checked (UTC):', 'resilient-gateway-for-epay-paycenter' ) . ' ' . esc_html( $item['reviewed_at'] ) . '</p>';
 			return;
 		}
-		echo '<button type="' . ( $in_review_form ? 'submit' : 'button' ) . '" class="button button-small epay-mark-reviewed" name="review_key" value="' . esc_attr( $key ) . '">' . esc_html__( 'Mark reviewed', 'resilient-gateway-for-epay-paycenter' ) . '</button><p class="epay-review-error" role="alert"></p>';
+		echo '<button type="' . ( $in_review_form ? 'submit' : 'button' ) . '" class="button button-small epay-mark-reviewed" name="review_key" value="' . esc_attr( $key ) . '">' . esc_html__( 'Mark as checked', 'resilient-gateway-for-epay-paycenter' ) . '</button><p class="epay-review-error" role="alert"></p>';
 		if ( ! $in_review_form ) {
-			echo '<noscript><a href="' . esc_url( self::url( array( 's' => (string) $item['order_id'] ) ) ) . '">' . esc_html__( 'Open ePay reviews', 'resilient-gateway-for-epay-paycenter' ) . '</a></noscript>';
+			echo '<noscript><a href="' . esc_url( self::url( array( 's' => (string) $item['order_id'] ) ) ) . '">' . esc_html__( 'Open ePay checks', 'resilient-gateway-for-epay-paycenter' ) . '</a></noscript>';
 		}
 	}
 
 	/** Authorize and persist both AJAX and no-JavaScript requests. */
 	public static function acknowledge(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'You cannot review payments.', 'resilient-gateway-for-epay-paycenter' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You do not have permission to check payments.', 'resilient-gateway-for-epay-paycenter' ), '', array( 'response' => 403 ) );
 		}
 		if ( wp_doing_ajax() ) {
 			check_ajax_referer( 'epay_paycenter_review', '_wpnonce' );
@@ -417,11 +417,11 @@ final class Epay_Paycenter_Review_Admin {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$keys = $bulk && isset( $_POST['review_keys'] ) && is_array( $_POST['review_keys'] ) ? wp_unslash( $_POST['review_keys'] ) : array( $key );
 		if ( ( $bulk && ( ! isset( $_POST['bulk_action'] ) || 'review' !== $_POST['bulk_action'] ) ) || ! $keys || count( $keys ) > 100 ) {
-			wp_die( esc_html__( 'Select unconfirmed or historical cases to review.', 'resilient-gateway-for-epay-paycenter' ), '', array( 'response' => 400 ) );
+			wp_die( esc_html__( 'Select payments marked No result from the bank or Historical checks.', 'resilient-gateway-for-epay-paycenter' ), '', array( 'response' => 400 ) );
 		}
 		foreach ( $keys as $candidate ) {
 			if ( ! is_string( $candidate ) || ! preg_match( '/^[a-z0-9_]+:[0-9]+(?::[a-f0-9]{12})?$/D', $candidate ) ) {
-				wp_die( esc_html__( 'Invalid review selection.', 'resilient-gateway-for-epay-paycenter' ), '', array( 'response' => 400 ) );
+				wp_die( esc_html__( 'This selection is not valid.', 'resilient-gateway-for-epay-paycenter' ), '', array( 'response' => 400 ) );
 			}
 		}
 		$group  = isset( $_POST['review_group'] ) && is_string( $_POST['review_group'] ) ? sanitize_key( $_POST['review_group'] ) : 'all';
@@ -432,7 +432,7 @@ final class Epay_Paycenter_Review_Admin {
 		} catch ( RuntimeException $error ) {
 			$result = array(
 				'saved'  => array(),
-				'errors' => array_fill_keys( $keys, __( 'Review could not be saved. Please try again.', 'resilient-gateway-for-epay-paycenter' ) ),
+				'errors' => array_fill_keys( $keys, __( 'This could not be saved. Please try again.', 'resilient-gateway-for-epay-paycenter' ) ),
 			);
 			Epay_Paycenter_Logger::error( 'Could not acknowledge payment review cases.' );
 		}
@@ -480,16 +480,16 @@ final class Epay_Paycenter_Review_Admin {
 	 */
 	private static function render_status( array $status, int $count ): void {
 		$enabled = $status['verified']
-			? ( $status['enabled'] ? __( 'Automatic recovery: Enabled', 'resilient-gateway-for-epay-paycenter' ) : __( 'Automatic recovery: Disabled', 'resilient-gateway-for-epay-paycenter' ) )
-			: __( 'Automatic recovery: Requires verification', 'resilient-gateway-for-epay-paycenter' );
+			? ( $status['enabled'] ? __( 'Automatic checks: On', 'resilient-gateway-for-epay-paycenter' ) : __( 'Automatic checks: Off', 'resilient-gateway-for-epay-paycenter' ) )
+			: __( 'Automatic checks: Test needed', 'resilient-gateway-for-epay-paycenter' );
 		echo '<div class="epay-review-overview"><p class="epay-review-status">' . esc_html( $enabled ) . '</p>';
 		if ( null === $status['awaiting'] ) {
-			echo '<p>' . esc_html__( 'Pending-check status is unavailable. Ask the site administrator to check the gateway log.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+			echo '<p>' . esc_html__( 'The payments waiting for a result could not be loaded. Ask the site administrator to look at the ePay log.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
 		} else {
 			echo '<p class="epay-review-awaiting">' . esc_html(
 				sprintf(
 				/* translators: %d: number of payment attempts, not distinct orders. */
-					_n( 'Awaiting bank result: %d attempt', 'Awaiting bank result: %d attempts', $status['awaiting'], 'resilient-gateway-for-epay-paycenter' ),
+					_n( 'Waiting for the bank: %d payment attempt', 'Waiting for the bank: %d payment attempts', $status['awaiting'], 'resilient-gateway-for-epay-paycenter' ),
 					$status['awaiting']
 				)
 			) . '</p>';
@@ -497,33 +497,33 @@ final class Epay_Paycenter_Review_Admin {
 		echo '<p class="epay-review-count">' . esc_html(
 			$count ? sprintf(
 				/* translators: %d: number of unreviewed exceptions, not distinct orders. */
-				__( 'Unreviewed cases: %d', 'resilient-gateway-for-epay-paycenter' ),
+				__( 'Payments to check: %d', 'resilient-gateway-for-epay-paycenter' ),
 				$count
-			) : __( 'No unreviewed payment exceptions.', 'resilient-gateway-for-epay-paycenter' )
+			) : __( 'No payments need checking.', 'resilient-gateway-for-epay-paycenter' )
 		) . '</p></div>';
 		if ( ! $status['enabled'] ) {
-			echo '<p>' . esc_html__( 'Automatic checks are not running. Ask the site administrator to review the gateway settings.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+			echo '<p>' . esc_html__( 'Automatic checks are not running. Ask the site administrator to look at the ePay settings.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
 		} elseif ( ! $status['scheduled'] ) {
-			echo '<p>' . esc_html__( 'No recovery run is scheduled. Ask the site administrator to check WordPress scheduled tasks.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+			echo '<p>' . esc_html__( 'No automatic check is planned. Ask the site administrator to look at the WordPress scheduled tasks.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
 		} elseif ( $status['overdue'] ) {
-			echo '<p>' . esc_html__( 'Automatic checks are more than 15 minutes behind. Ask the site administrator to check WordPress scheduled tasks and the gateway log.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
+			echo '<p>' . esc_html__( 'Automatic checks are more than 15 minutes late. Ask the site administrator to look at the WordPress scheduled tasks and the ePay log.', 'resilient-gateway-for-epay-paycenter' ) . '</p>';
 		}
 		$run = $status['last_run'];
 		echo '<p class="epay-review-last-run">';
 		if ( null === $run ) {
-			echo esc_html__( 'No run recorded yet.', 'resilient-gateway-for-epay-paycenter' );
+			echo esc_html__( 'No automatic check has finished yet.', 'resilient-gateway-for-epay-paycenter' );
 		} else {
 			echo esc_html(
 				sprintf(
 				/* translators: %s: recovery run completion time in the site's timezone. */
-					__( 'Last recovery run: %s', 'resilient-gateway-for-epay-paycenter' ),
+					__( 'Last automatic check: %s', 'resilient-gateway-for-epay-paycenter' ),
 					wp_date( 'Y-m-d H:i:s T', $run['completed_at'] )
 				)
 			) . ' — ';
 			echo esc_html(
 				$run['errors'] > 0
-				? __( 'Completed with errors. Ask the site administrator to check the gateway log.', 'resilient-gateway-for-epay-paycenter' )
-				: __( 'Completed without reported errors.', 'resilient-gateway-for-epay-paycenter' )
+				? __( 'Finished with errors. Ask the site administrator to look at the ePay log.', 'resilient-gateway-for-epay-paycenter' )
+				: __( 'Finished with no reported errors.', 'resilient-gateway-for-epay-paycenter' )
 			);
 		}
 		echo '</p>';

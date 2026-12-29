@@ -67,7 +67,7 @@ final class Epay_Paycenter_Legacy_Callback_Compat {
 		}
 
 		echo '<div class="notice notice-warning"><p>'
-			. esc_html__( 'The Papaki Piraeus Bank gateway is active and owns the WC_Piraeusbank_Gateway callback route. Deactivate Papaki before relying on this plugin\'s compatibility route, and do not switch gateways while a payment is in flight.', 'resilient-gateway-for-epay-paycenter' )
+			. esc_html__( 'The Papaki Piraeus Bank gateway is also active and receives payment results sent to the old address. Deactivate it before using this plugin in its place. Do not switch while a customer is paying.', 'resilient-gateway-for-epay-paycenter' )
 			. '</p></div>';
 	}
 

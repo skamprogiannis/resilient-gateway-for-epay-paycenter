@@ -186,14 +186,14 @@ test('@recovery-settings verifies, configures and saves recovery in one card', a
   await issueAttempt(request, order);
   await loginAsLocalAdmin(page);
   await page.goto(GATEWAY_SETTINGS);
-  const card = page.locator('section.epay-card').filter({ has: page.getByRole('heading', { name: 'Missing-response recovery', exact: true }) });
+  const card = page.locator('section.epay-card').filter({ has: page.getByRole('heading', { name: 'Missing payment results', exact: true }) });
   await expect(card).toHaveCount(1);
   await expect(card.locator('#epay-follow-up-order')).toBeVisible();
   const hours = card.locator('#woocommerce_epay_paycenter_follow_up_window_hours');
   await expect(hours).toHaveValue('48');
   await card.locator('#epay-follow-up-order').fill(String(order.order_id));
   await card.locator('#epay-follow-up-test').click();
-  await expect(card.locator('#epay-follow-up-result')).toContainText('Channel verified');
+  await expect(card.locator('#epay-follow-up-result')).toContainText('The test worked.');
   await card.locator('#woocommerce_epay_paycenter_follow_up_enabled').check();
   await saveRecoveryWindow(page, '84');
   await expect(hours).toHaveValue('84');
@@ -212,7 +212,7 @@ test('@recovery-settings verifies, configures and saves recovery in one card', a
   await page.setExtraHTTPHeaders({ 'X-Epay-Test': 'epay-qualification', 'X-Epay-Test-Locale': 'el' });
   await page.reload();
   const translated = page.locator('section.epay-card').filter({ has: page.locator('#epay-follow-up-order') });
-  await expect(translated).toContainText('Διάρκεια επανελέγχων (ώρες)');
+  await expect(translated).toContainText('Διάρκεια ελέγχων πληρωμής (ώρες)');
   for (const [name, width] of [['desktop', 1280], ['mobile', 390]]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await translated.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
@@ -273,7 +273,7 @@ test('@recovery-window updates ongoing work without reopening reviewed attempts 
   expect(expired.status).toBe('pending');
   await page.goto(REVIEW_PAGE);
   const group = page.locator('.epay-review-row').filter({ hasText: attempt.MerchantReference });
-  await group.getByRole('button', { name: 'Mark reviewed' }).click();
+  await group.getByRole('button', { name: 'Mark as checked' }).click();
   await expect(page.locator('.epay-paycenter-review')).not.toContainText(attempt.MerchantReference);
   await page.goto(GATEWAY_SETTINGS);
   await saveRecoveryWindow(page, '168');
@@ -403,7 +403,7 @@ test('@smoke @locale bundled Greek translations load for the selected request on
   expect(translated.ok(), await translated.text()).toBeTruthy();
   expect(await translated.json()).toEqual({
     locale: 'el',
-    not_verified: 'Δεν έχει επαληθευτεί',
+    not_verified: 'Δεν έχει δοκιμαστεί',
   });
 
   const after = await request.get('/wp-json/epay-test/v1/locale');
@@ -486,12 +486,12 @@ test('@diagnostic AJAX self-test requires the handler marker and exact checkout 
 
       if (scenario === 'handler_redirect') {
         expect(payload.data).toMatchObject({ verdict: 'pass', status: 302 });
-        await expect(result).toContainText('Callback handler reached. This does not verify delivery from the bank.');
+        await expect(result).toContainText('The test message arrived. This does not prove that messages from the bank also arrive.');
         await expect(result).toHaveClass(/--pass\b/);
       } else {
         expect(payload.data).toMatchObject({ verdict: 'unexpected_response' });
         expect(payload.data.status).toBe(scenario === 'html_200' ? 200 : 302);
-        await expect(result).toContainText('The callback handler could not be verified.');
+        await expect(result).toContainText('The test could not confirm that the message arrived.');
         await expect(result).toHaveClass(/--error\b/);
         await expect(result).not.toHaveClass(/--pass\b/);
       }
@@ -597,7 +597,7 @@ test('@callback administrators are warned when Papaki owns its callback route', 
   await setFixture(request, 'legacy-plugin', { active: true });
   const compatibility = await setFixture(request, 'legacy-callback-compatibility', {});
   expect(compatibility.admin_notice).toContain(
-    'The Papaki Piraeus Bank gateway is active and owns the WC_Piraeusbank_Gateway callback route.',
+    'The Papaki Piraeus Bank gateway is also active and receives payment results sent to the old address.',
   );
 });
 
@@ -790,7 +790,7 @@ test('@callback @unsigned-failure @review the order panel keeps an unsigned reas
   // A wrong signature is tampering, not a missing HashKey; keep nothing from it.
   await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(order.order_id, attempt.MerchantReference, { ...failure, ResultCode: '666', HashKey: 'F'.repeat(64) }));
   await page.goto(`/wp-admin/post.php?post=${order.order_id}&action=edit`);
-  await expect(field('Unverified ePay message')).toHaveCount(0);
+  await expect(field('Unconfirmed ePay message')).toHaveCount(0);
 
   await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(order.order_id, attempt.MerchantReference, { ...failure, ResultCode: '981', HashKey: '' }));
   // Only the first claim is kept, so repeats cannot keep rewriting the order.
@@ -798,8 +798,8 @@ test('@callback @unsigned-failure @review the order panel keeps an unsigned reas
   expect(await readOrder(request, order.order_id)).toEqual(before);
   await page.reload();
   await expect(panel).toContainText('Payment not confirmed: failure reported');
-  await expect(field('Verified ePay result')).toHaveText('Not recorded');
-  await expect(field('Unverified ePay message')).toHaveText('Synthetic 3D failure ***REDACTED*** · ResultCode 981 · AuthStatus 04');
+  await expect(field('Confirmed ePay result')).toHaveText('Not recorded');
+  await expect(field('Unconfirmed ePay message')).toHaveText('Synthetic 3D failure ***REDACTED*** · ResultCode 981 · AuthStatus 04');
   await expect(panel.getByRole('link', { name: 'View transaction' })).toHaveCount(0);
 
   if (process.env.EPAY_TEST_CAPTURE_UI) {
@@ -820,7 +820,7 @@ test('@callback @unsigned-failure @review the order panel keeps an unsigned reas
   await page.reload();
   await expect(panel).toContainText('Payment confirmed');
   await expect(panel).not.toContainText('Payment not confirmed');
-  await expect(field('Verified ePay result')).toHaveText('Success / 0');
+  await expect(field('Confirmed ePay result')).toHaveText('Success / 0');
 });
 
 test('@callback @order-outcome @review signed results outrank a later unsigned message in the order panel', async ({ page, request }) => {
@@ -1761,7 +1761,7 @@ test('@followup @incomplete-failure @review incomplete results exhaust bounded c
   await loginAsLocalAdmin(page);
   await page.goto(`/wp-admin/post.php?post=${order.order_id}&action=edit`);
   const panel = page.locator('#epay-order-payment');
-  await expect(panel).toContainText('Check problem');
+  await expect(panel).toContainText('The check did not work');
   await expect(panel).not.toContainText('Payment declined');
   await setFixture(request, `follow-up/age-attempt/${order.order_id}`, { age_seconds: 49 * 3600 });
   const retry = await runWindowWorker(request, order);
@@ -1772,7 +1772,7 @@ test('@followup @incomplete-failure @review incomplete results exhaust bounded c
   await page.goto(REVIEW_PAGE);
   const row = page.locator('.epay-review-row').filter({ hasText: attempt.MerchantReference });
   await expect(row).toContainText('No final bank result');
-  await row.getByRole('button', { name: 'Mark reviewed', exact: true }).click();
+  await row.getByRole('button', { name: 'Mark as checked', exact: true }).click();
   await expect(row).toHaveCount(0);
   const report = await (await request.get('/wp-json/epay-test/v1/review-cases')).json();
   const acknowledgement = Object.values(report.items).find(item => item.reference === attempt.MerchantReference);
@@ -2084,7 +2084,7 @@ test('@review @order-evidence @attempt-evidence a retry never inherits another a
   const panel = page.locator('#epay-order-payment');
   const pending = panel.locator('.epay-attempt').filter({ hasText: latest.MerchantReference });
   const declined = panel.locator('.epay-attempt').filter({ hasText: earlier.MerchantReference });
-  await expect(pending.locator('dt').filter({ hasText: 'Verified ePay result' }).locator('+ dd')).toHaveText('Not recorded');
+  await expect(pending.locator('dt').filter({ hasText: 'Confirmed ePay result' }).locator('+ dd')).toHaveText('Not recorded');
   await expect(pending.getByRole('link', { name: 'View transaction' })).toHaveCount(0);
   await panel.getByText('Earlier attempts', { exact: false }).click();
   await expect(declined).toContainText('Failure / 05');
@@ -2107,7 +2107,7 @@ test('@review @order-evidence @legacy-evidence the first post-upgrade retry reta
   const latest = await issueAttempt(request, order);
   await page.reload();
   const pending = panel.locator('.epay-attempt').filter({ hasText: latest.MerchantReference });
-  await expect(pending.locator('dt').filter({ hasText: 'Verified ePay result' }).locator('+ dd')).toHaveText('Not recorded');
+  await expect(pending.locator('dt').filter({ hasText: 'Confirmed ePay result' }).locator('+ dd')).toHaveText('Not recorded');
   await panel.getByText('Earlier attempts', { exact: false }).click();
   const declined = panel.locator('.epay-attempt').filter({ hasText: earlier.MerchantReference });
   await expect(declined).toContainText('Failure / 05');
@@ -2259,7 +2259,7 @@ test('@review @review-bulk enforces routine-only selection, partial saves, idemp
   await page.locator('[name="bulk_action"]').selectOption('review');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(rows).toHaveCount(3);
-  await expect(page.locator('.epay-review-error').filter({ hasText: 'Review could not be saved.' })).toHaveCount(1);
+  await expect(page.locator('.epay-review-error').filter({ hasText: 'This could not be saved.' })).toHaveCount(1);
   await expect(page.locator('[data-epay-count="all"]')).toHaveText('3');
   await page.setExtraHTTPHeaders({ 'X-Epay-Test': 'epay-qualification' });
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
@@ -2292,7 +2292,7 @@ test('@review @review-errors order-panel failures preserve rows, focus and unsav
   await expect(panel).not.toContainText('TSTOTHER0001');
   const notes = page.locator('#add_order_note');
   await notes.fill('Unsaved synthetic staff note');
-  const reviewButton = panel.getByRole('button', { name: 'Mark reviewed', exact: true });
+  const reviewButton = panel.getByRole('button', { name: 'Mark as checked', exact: true });
   for (const failure of ['network', 'http', 'malformed']) {
     await page.route('**/admin-ajax.php', route => {
       if (!route.request().postData()?.includes('action=epay_paycenter_review')) return route.continue();
@@ -2300,7 +2300,7 @@ test('@review @review-errors order-panel failures preserve rows, focus and unsav
     });
     await reviewButton.focus();
     await reviewButton.press('Enter');
-    await expect(panel.locator('.epay-review-error')).toContainText('Review could not be saved.');
+    await expect(panel.locator('.epay-review-error')).toContainText('This could not be saved.');
     await expect(panel.locator('.epay-review-row')).toHaveCount(1);
     await expect(reviewButton).toBeEnabled();
     await expect(reviewButton).toBeFocused();
@@ -2308,15 +2308,42 @@ test('@review @review-errors order-panel failures preserve rows, focus and unsav
     await page.unroute('**/admin-ajax.php');
   }
   await page.setExtraHTTPHeaders({ 'X-Epay-Test': 'epay-qualification', 'X-Epay-Test-Recovery-Scenario': 'review-save-error' });
-  await panel.getByRole('button', { name: 'Mark reviewed', exact: true }).click();
-  await expect(panel.locator('.epay-review-error')).toContainText('Review could not be saved.');
+  await panel.getByRole('button', { name: 'Mark as checked', exact: true }).click();
+  await expect(panel.locator('.epay-review-error')).toContainText('This could not be saved.');
   await expect(panel.locator('.epay-review-row')).toHaveCount(1);
   await expect(reviewButton).toBeFocused();
   await page.setExtraHTTPHeaders({ 'X-Epay-Test': 'epay-qualification' });
-  await panel.getByRole('button', { name: 'Mark reviewed', exact: true }).click();
+  await panel.getByRole('button', { name: 'Mark as checked', exact: true }).click();
   await expect(panel.locator('.epay-review-row')).toHaveCount(0);
   await expect(panel.locator('.epay-review-feedback')).toBeFocused();
   await expect(notes).toHaveValue('Unsaved synthetic staff note');
+  expect(await readOrder(request, order.order_id)).toEqual(before);
+});
+
+test('@review @order-outcome a checked payment stops asking staff to check it again', async ({ page, request }) => {
+  const order = await createOrder(request);
+  const attempt = await issueAttempt(request, order);
+  await verifyAndEnableFollowUp(request, order);
+  await setFixture(request, 'fake-follow-up', { scenario: 'not_found', channel: 'eCommerce' });
+  await setFixture(request, `follow-up/age-attempt/${order.order_id}`, { age_seconds: 49 * 3600 });
+  await setFixture(request, `follow-up/run/${order.order_id}`, {});
+  const before = await readOrder(request, order.order_id);
+  await loginAsLocalAdmin(page);
+  await page.goto(`/wp-admin/post.php?post=${order.order_id}&action=edit`);
+  const panel = page.locator('#epay-order-payment');
+  const outcome = panel.locator('.epay-outcome');
+  await expect(panel).toContainText(attempt.MerchantReference);
+  await expect(outcome).toContainText('Check AdminTool before treating the order as paid or unpaid.');
+  await panel.getByRole('button', { name: 'Mark as checked', exact: true }).click();
+  await expect(panel.locator('.epay-review-feedback')).toHaveText('Done. There is nothing left to check on this order.');
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(outcome).toContainText('Payment not confirmed');
+    await expect(outcome).toContainText('Staff marked this payment as checked. The result is not saved here. If you are not sure, look in AdminTool before you change the order.');
+    await expect(outcome).not.toContainText('Check AdminTool');
+    await expect(outcome).toHaveClass(/notice-info/);
+  }
+  await expect(panel.locator('.epay-order-reviews')).toHaveCount(0);
   expect(await readOrder(request, order.order_id)).toEqual(before);
 });
 
@@ -2334,15 +2361,15 @@ test('@review @review-pagination search, pagination and no-JavaScript review pre
   await expect(page.locator('.epay-review-row')).toHaveCount(3);
   const row = page.locator('.epay-review-row').first();
   const reference = await row.locator('code').innerText();
-  await row.getByRole('button', { name: 'Mark reviewed', exact: true }).click();
+  await row.getByRole('button', { name: 'Mark as checked', exact: true }).click();
   await expect(page).toHaveURL(/paged=2/);
   await expect(page.locator('.epay-review-row')).toHaveCount(2);
   await expect(page.locator('.epay-review-row').filter({ hasText: reference })).toHaveCount(0);
   await page.getByLabel('Order number or ePay reference', { exact: true }).fill(String(other.order_id));
-  await page.getByRole('button', { name: 'Search cases', exact: true }).click();
+  await page.getByRole('button', { name: 'Search payments', exact: true }).click();
   await expect(page.locator('.epay-review-row')).toHaveCount(1);
   await page.getByLabel('Order number or ePay reference', { exact: true }).fill(cases[3].reference);
-  await page.getByRole('button', { name: 'Search cases', exact: true }).click();
+  await page.getByRole('button', { name: 'Search payments', exact: true }).click();
   await expect(page.locator('.epay-review-row')).toHaveCount(1);
   await context.close();
 });
@@ -2359,17 +2386,17 @@ test('@review @native-reviews orders link to a dedicated review page without a g
   await page.goto('/wp-admin/edit.php?post_type=shop_order');
   await expect(page.locator('.notice.epay-paycenter-review')).toHaveCount(0);
   await page.locator('.subsubsub').getByRole('link', { name: 'ePay reviews (1)' }).click();
-  await expect(page.getByRole('heading', { name: 'ePay reviews', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ePay checks', exact: true })).toBeVisible();
   const row = page.locator('.epay-review-row').filter({ hasText: attempt.MerchantReference });
   await expect(row).toContainText('Historical checks');
   const documentId = await page.evaluate(() => { window.reviewDocumentId = Math.random(); return window.reviewDocumentId; });
-  await row.getByRole('button', { name: 'Mark reviewed', exact: true }).click();
+  await row.getByRole('button', { name: 'Mark as checked', exact: true }).click();
   await expect(row).toHaveCount(0);
   expect(await page.evaluate(() => window.reviewDocumentId)).toBe(documentId);
   await page.reload();
   await expect(row).toHaveCount(0);
-  await page.getByRole('link', { name: 'Reviewed cases (1)', exact: true }).click();
-  await expect(row).toContainText('Reviewed (UTC):');
+  await page.getByRole('link', { name: 'Already checked (1)', exact: true }).click();
+  await expect(row).toContainText('Checked (UTC):');
   expect(await readOrder(request, order.order_id)).toEqual(before);
 });
 
@@ -2397,8 +2424,8 @@ test('@review staff can individually acknowledge a missing paid order without ch
   await expect(page.getByText(paidAttempt.MerchantReference, { exact: false })).toHaveCount(0);
   await page.goto(REVIEW_PAGE);
   const review = page.locator('.epay-paycenter-review');
-  await expect(review).toContainText('Unreviewed cases: 3');
-  await expect(page.locator('.epay-review-row').filter({ hasText: monitoredAttempt.MerchantReference })).toContainText('Unconfirmed attempts');
+  await expect(review).toContainText('Payments to check: 3');
+  await expect(page.locator('.epay-review-row').filter({ hasText: monitoredAttempt.MerchantReference })).toContainText('No result from the bank');
   await expect(page.locator('.epay-review-row').filter({ hasText: oldAttempt.MerchantReference })).toContainText('Historical checks');
   const paidRow = review.locator('.epay-review-row').filter({ hasText: paidAttempt.MerchantReference });
   await expect(paidRow).toContainText('Bank confirmed payment, but the order is missing');
@@ -2413,7 +2440,7 @@ test('@review staff can individually acknowledge a missing paid order without ch
     form: { action: 'epay_paycenter_review', review_key: reviewKey, _wpnonce: 'invalid' }, maxRedirects: 0,
   });
   expect(forged.status()).toBe(403);
-  await paidRow.getByRole('button', { name: 'Mark reviewed', exact: true }).click();
+  await paidRow.getByRole('button', { name: 'Mark as checked', exact: true }).click();
   await expect(paidRow).toHaveCount(0);
   await page.reload();
   await expect(paidRow).toHaveCount(0);
@@ -2424,7 +2451,7 @@ test('@review staff can individually acknowledge a missing paid order without ch
   await page.goto(`${REVIEW_PAGE}&review_group=reviewed`);
   await expect(paidRow).toContainText('Reviewed (UTC)');
   await page.goto(GATEWAY_SETTINGS);
-  await expect(review).toContainText('No run recorded yet.');
+  await expect(review).toContainText('No automatic check has finished yet.');
   await expect(review.locator('.epay-review-row')).toHaveCount(0);
 });
 
@@ -2440,15 +2467,15 @@ test('@review @recovery-status distinguishes queued attempts and channel verific
   await loginAsLocalAdmin(page);
   await page.goto(REVIEW_PAGE);
   const review = page.locator('.epay-paycenter-review');
-  await expect(review).toContainText('Automatic recovery: Enabled');
-  await expect(review).toContainText('Awaiting bank result: 2 attempts');
-  await expect(review).toContainText('No unreviewed payment exceptions.');
-  await expect(review).toContainText('No run recorded yet.');
+  await expect(review).toContainText('Automatic checks: On');
+  await expect(review).toContainText('Waiting for the bank: 2 payment attempts');
+  await expect(review).toContainText('No payments need checking.');
+  await expect(review).toContainText('No automatic check has finished yet.');
   await setFixture(request, 'follow-up/worker', {});
   await page.reload();
   await expect(review).toContainText('Last recovery run:');
-  await expect(review).toContainText('Completed without reported errors.');
-  await expect(review).not.toContainText('No run recorded yet.');
+  await expect(review).toContainText('Finished with no reported errors.');
+  await expect(review).not.toContainText('No automatic check has finished yet.');
   expect(await readOrder(request, order.order_id)).toEqual(before);
 });
 
@@ -2466,21 +2493,21 @@ test('@review @recovery-faults reports delayed and failed checks without a false
   await setFixture(request, 'follow-up/worker', {});
   await page.reload();
   await expect(review).toContainText('Completed with errors.');
-  await expect(review).toContainText('Awaiting bank result: 1 attempt');
+  await expect(review).toContainText('Waiting for the bank: 1 payment attempt');
   for (const [scenario, expected] of [
     ['missing-schedule', 'No recovery run is scheduled.'],
-    ['disabled', 'Automatic recovery: Disabled'],
-    ['changed-credentials', 'Automatic recovery: Requires verification'],
+    ['disabled', 'Automatic checks: Off'],
+    ['changed-credentials', 'Automatic checks: Test needed'],
     ['queue-error', 'Pending-check status is unavailable.'],
-    ['report-error', 'Payment review status is unavailable.'],
-    ['worker-status-error', 'Payment review status is unavailable.'],
+    ['report-error', 'The payments to check could not be loaded.'],
+    ['worker-status-error', 'The payments to check could not be loaded.'],
   ]) {
     await page.setExtraHTTPHeaders({ 'X-Epay-Test': 'epay-qualification', 'X-Epay-Test-Recovery-Scenario': scenario });
     await page.reload();
     await expect(review).toContainText(expected);
-    if (scenario === 'changed-credentials') await expect(review).toContainText('No run recorded yet.');
-    if (scenario === 'queue-error') await expect(review).not.toContainText('Awaiting bank result: 0');
-    if (scenario === 'report-error') await expect(review).not.toContainText('No unreviewed payment exceptions.');
+    if (scenario === 'changed-credentials') await expect(review).toContainText('No automatic check has finished yet.');
+    if (scenario === 'queue-error') await expect(review).not.toContainText('Waiting for the bank: 0');
+    if (scenario === 'report-error') await expect(review).not.toContainText('No payments need checking.');
   }
 });
 
@@ -2498,9 +2525,9 @@ test('@review @review-technical a failed attempt read becomes a technical check 
   await loginAsLocalAdmin(page);
   await page.goto(REVIEW_PAGE);
   const review = page.locator('.epay-paycenter-review');
-  await expect(review).toContainText('Check problems (1)');
+  await expect(review).toContainText('Technical problems (1)');
   await expect(review).toContainText('Completed with errors.');
-  await expect(review).toContainText('Payment discrepancies (0)');
+  await expect(review).toContainText('Paid, but needs attention (0)');
   expect(await readOrder(request, order.order_id)).toEqual(before);
 });
 
@@ -2521,8 +2548,8 @@ test('@review @review-locale Greek review labels and historical disclosure fit o
   await page.setExtraHTTPHeaders({ 'X-Epay-Test': 'epay-qualification', 'X-Epay-Test-Locale': 'el' });
   await page.goto(REVIEW_PAGE);
   const review = page.locator('.epay-paycenter-review');
-  await expect(review).toContainText('Αυτόματη ανάκτηση: Ενεργή');
-  await expect(review).toContainText('Εκκρεμείς έλεγχοι: 2');
+  await expect(review).toContainText('Αυτόματοι έλεγχοι: Ενεργοί');
+  await expect(review).toContainText('Πληρωμές προς έλεγχο: 2');
   for (const [name, width] of [['desktop', 1280], ['mobile', 390]]) {
     await page.setViewportSize({ width, height: 900 });
     const box = await review.boundingBox();
@@ -2535,7 +2562,7 @@ test('@review @review-locale Greek review labels and historical disclosure fit o
     if (process.env.EPAY_TEST_CAPTURE_UI) await page.screenshot({ path: test.info().outputPath(`review-${name}-el.png`), fullPage: true });
     if (process.env.EPAY_TEST_CAPTURE_UI) await page.screenshot({ path: `.impeccable/review/reviews-${name}-el.png`, fullPage: true });
   }
-  await page.getByLabel('Κατηγορία ελέγχου', { exact: true }).selectOption('historical');
+  await page.getByLabel('Εμφάνιση', { exact: true }).selectOption('historical');
   await expect(review.locator('.epay-review-row')).toHaveCount(1);
   await expect(review.locator('.epay-review-row')).toContainText(attempt.MerchantReference);
   await page.goto(`/wp-admin/post.php?post=${historical.order_id}&action=edit`);
@@ -2590,7 +2617,7 @@ test('@review @review-resolved final bank evidence retires unconfirmed and settl
   await setFixture(request, `follow-up/run/${retry.order_id}`, {});
   await page.reload();
   await expect(review).not.toContainText(retryAttempt.MerchantReference);
-  await expect(review).toContainText('No unreviewed payment exceptions.');
+  await expect(review).toContainText('No payments need checking.');
 });
 
 test('@matrix payment handoff renders with supported shipping methods', async ({ page, request }) => {

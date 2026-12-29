@@ -29,7 +29,7 @@ add_filter(
 function epay_test_locale() {
 	return array(
 		'locale'       => determine_locale(),
-		'not_verified' => __( 'Not verified', 'resilient-gateway-for-epay-paycenter' ),
+		'not_verified' => __( 'Not tested', 'resilient-gateway-for-epay-paycenter' ),
 	);
 }
 

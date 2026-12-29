@@ -51,8 +51,8 @@ msgid "ePay Paycenter: payments are failing"
 msgstr "ePay Paycenter: οι πληρωμές αποτυγχάνουν"
 
 #: includes/class-epay-paycenter-credential-notice.php:77
-msgid "The bank rejected this store's Ticketing Web Service credentials (ResultCode 100, Authentication Error). No payment can be started while this lasts: every customer choosing this payment method will see a failure. Check the Username and Password on the gateway settings screen against the values issued by Euronet Merchant Services, and remember that the environment (Test / Live) has its own separate credentials."
-msgstr "Η τράπεζα απέρριψε τα διαπιστευτήρια του καταστήματος για την υπηρεσία Ticketing (ResultCode 100, σφάλμα ταυτοποίησης). Όσο διαρκεί αυτό δεν μπορεί να ξεκινήσει καμία πληρωμή: κάθε πελάτης που επιλέγει αυτή τη μέθοδο πληρωμής θα δει αποτυχία. Ελέγξτε το Όνομα χρήστη και τον Κωδικό στη σελίδα ρυθμίσεων της πύλης, σε σχέση με τις τιμές που σας έχει δώσει η Euronet Merchant Services, και έχετε υπόψη ότι το περιβάλλον (Δοκιμαστικό / Ζωντανό) έχει τα δικά του ξεχωριστά διαπιστευτήρια."
+msgid "ePay rejected this shop's username or password (code 100), so customers cannot pay with ePay. Compare the Username and Password in the ePay settings with the ones from Euronet Merchant Services. Test and live accounts have different ones."
+msgstr "Η ePay απέρριψε το όνομα χρήστη ή τον κωδικό του καταστήματος (κωδικός 100), οπότε οι πελάτες δεν μπορούν να πληρώσουν μέσω ePay. Συγκρίνετε το Όνομα χρήστη και τον Κωδικό στις ρυθμίσεις ePay με αυτά που σας έδωσε η Euronet Merchant Services. Ο δοκιμαστικός και ο πραγματικός λογαριασμός έχουν διαφορετικά στοιχεία."
 
 #. translators: 1: date and time the failures began, in UTC. 2: description returned by the bank.
 #: includes/class-epay-paycenter-credential-notice.php:84
@@ -60,12 +60,12 @@ msgid "First seen: %1$s UTC. Bank response: %2$s"
 msgstr "Πρώτη εμφάνιση: %1$s UTC. Απάντηση τράπεζας: %2$s"
 
 #: includes/class-epay-paycenter-credential-notice.php:90
-msgid "Check the gateway credentials"
-msgstr "Έλεγχος διαπιστευτηρίων πύλης"
+msgid "Open ePay settings"
+msgstr "Άνοιγμα ρυθμίσεων ePay"
 
 #: includes/class-epay-paycenter-credential-notice.php:92
-msgid "This notice disappears on its own as soon as a payment is successfully started, so there is nothing to dismiss once the credentials are corrected."
-msgstr "Αυτή η ειδοποίηση εξαφανίζεται από μόνη της μόλις ξεκινήσει με επιτυχία μια πληρωμή, οπότε δεν χρειάζεται να κάνετε κάτι για να την κλείσετε αφού διορθωθούν τα διαπιστευτήρια."
+msgid "This message goes away by itself once a payment starts successfully."
+msgstr "Αυτό το μήνυμα φεύγει μόνο του μόλις ξεκινήσει με επιτυχία μια πληρωμή."
 
 #: includes/class-epay-paycenter-gateway.php:62
 msgid "ePay Paycenter (Piraeus Bank)"
@@ -127,8 +127,8 @@ msgid "Environment"
 msgstr "Περιβάλλον"
 
 #: includes/class-epay-paycenter-gateway.php:197
-msgid "Use the test environment when validating test transactions. Credentials for test and live accounts are different and provided by Euronet Merchant Services."
-msgstr "Χρησιμοποιήστε το δοκιμαστικό περιβάλλον για να ελέγξετε δοκιμαστικές συναλλαγές. Τα στοιχεία πρόσβασης του δοκιμαστικού και του πραγματικού λογαριασμού είναι διαφορετικά και σας τα δίνει η Euronet Merchant Services."
+msgid "Use the test account only for test payments. Test and live accounts have different login details, both from Euronet Merchant Services."
+msgstr "Χρησιμοποιήστε τον δοκιμαστικό λογαριασμό μόνο για δοκιμαστικές πληρωμές. Ο δοκιμαστικός και ο πραγματικός λογαριασμός έχουν διαφορετικά στοιχεία πρόσβασης, που σας τα δίνει η Euronet Merchant Services."
 
 #: includes/class-epay-paycenter-gateway.php:200
 #: includes/class-epay-paycenter-gateway.php:381
@@ -138,7 +138,7 @@ msgstr "Δοκιμαστικός λογαριασμός"
 #: includes/class-epay-paycenter-gateway.php:201
 #: includes/class-epay-paycenter-gateway.php:381
 msgid "Live account"
-msgstr "Παραγωγικός Λογαριασμός"
+msgstr "Πραγματικός λογαριασμός"
 
 #: includes/class-epay-paycenter-gateway.php:206
 msgid "Acquirer ID"
@@ -177,8 +177,8 @@ msgid "Password"
 msgstr "Κωδικός πρόσβασης"
 
 #: includes/class-epay-paycenter-gateway.php:232
-msgid "Password for the Ticketing Web Service, as issued by Euronet Merchant Services. Only its MD5 digest is stored — the specification requires the digest to be what is transmitted, so the plain password is never written to the database. The field therefore always displays empty: leave it blank to keep the current credential, or type a new password to replace it."
-msgstr "Ο κωδικός για την υπηρεσία Ticketing, όπως τον έχει εκδώσει η Euronet Merchant Services. Αποθηκεύεται μόνο το MD5 digest του, καθώς η προδιαγραφή ορίζει ότι αυτό είναι που μεταδίδεται, οπότε ο απλός κωδικός δεν γράφεται ποτέ στη βάση δεδομένων. Για αυτόν τον λόγο το πεδίο εμφανίζεται πάντα κενό: αφήστε το κενό για να διατηρήσετε τον τρέχοντα κωδικό, ή πληκτρολογήστε νέο κωδικό για να τον αντικαταστήσετε."
+msgid "Password from Euronet Merchant Services. For security, it is never shown here. Leave this empty to keep the saved password, or type a new one to replace it."
+msgstr "Ο κωδικός που σας έδωσε η Euronet Merchant Services. Για ασφάλεια, δεν εμφανίζεται ποτέ εδώ. Αφήστε το πεδίο κενό για να κρατήσετε τον αποθηκευμένο κωδικό ή γράψτε νέο για να τον αλλάξετε."
 
 #: includes/class-epay-paycenter-gateway.php:234
 msgid "Leave blank to keep the saved password"
@@ -209,8 +209,8 @@ msgid "Installments support"
 msgstr "Υποστήριξη δόσεων"
 
 #: includes/class-epay-paycenter-gateway.php:250
-msgid "Offer installments when allowed by the merchant agreement."
-msgstr "Προσφορά δόσεων όταν το επιτρέπει η σύμβαση με την τράπεζα."
+msgid "Let customers pay in installments, if your agreement with the bank allows it."
+msgstr "Οι πελάτες μπορούν να πληρώνουν με δόσεις, αν το επιτρέπει η σύμβασή σας με την τράπεζα."
 
 #: includes/class-epay-paycenter-gateway.php:252
 msgid "Requires activation by Euronet Merchant Services. Installments are not supported for IRIS payments."
@@ -233,48 +233,48 @@ msgid "Orders below this amount will not offer installments."
 msgstr "Σε παραγγελίες κάτω από αυτό το ποσό δεν προσφέρονται δόσεις."
 
 #: includes/class-epay-paycenter-gateway.php:275
-msgid "Tiered max installments by amount (interest-free)"
-msgstr "Κλιμακωτές μέγιστες άτοκες δόσεις ανάλογα με το ποσό"
+msgid "Installments by order amount"
+msgstr "Δόσεις ανάλογα με το ποσό της παραγγελίας"
 
 #: includes/class-epay-paycenter-gateway.php:279
-msgid "Optional tiered configuration. Format: \"amount:max,amount:max,...\". Example: \"50:3, 100:6, 200:12\" means orders >= 50 offer up to 3 installments, >= 100 up to 6, >= 200 up to 12. Per Piraeus Bank policy these installments are always interest-free for the customer (the merchant absorbs the bank commission). When this field is filled, it overrides the flat Maximum installments value above. Empty = use the flat maximum."
-msgstr "Προαιρετική κλιμακωτή ρύθμιση. Μορφή: \"ποσό:μέγιστο,ποσό:μέγιστο,...\". Παράδειγμα: \"50:3, 100:6, 200:12\" σημαίνει ότι σε παραγγελίες ≥ 50 προσφέρονται έως 3 δόσεις, ≥ 100 έως 6, ≥ 200 έως 12. Σύμφωνα με την πολιτική της Τράπεζας Πειραιώς, οι δόσεις είναι πάντα άτοκες για τον πελάτη (η προμήθεια καλύπτεται από τον έμπορο). Όταν συμπληρωθεί αυτό το πεδίο, υπερισχύει της σταθερής τιμής \"Μέγιστες δόσεις\" παραπάνω. Κενό = χρήση της σταθερής τιμής."
+msgid "Optional. Allow more installments for larger orders, written as amount:installments. Example: \"50:3, 100:6, 200:12\" allows up to 3 installments from 50, 6 from 100 and 12 from 200. Customers pay no interest; the shop pays the bank commission. If you fill this in, it replaces the Maximum installments setting above."
+msgstr "Προαιρετικό. Επιτρέψτε περισσότερες δόσεις σε μεγαλύτερες παραγγελίες, με τη μορφή ποσό:δόσεις. Παράδειγμα: \"50:3, 100:6, 200:12\" σημαίνει έως 3 δόσεις από 50, έως 6 από 100 και έως 12 από 200. Οι πελάτες δεν πληρώνουν τόκο· την προμήθεια της τράπεζας την πληρώνει το κατάστημα. Αν το συμπληρώσετε, αντικαθιστά τη ρύθμιση «Μέγιστες δόσεις» παραπάνω."
 
 #: includes/class-epay-paycenter-gateway.php:282
-msgid "Automatic payment recovery"
-msgstr "Αυτόματη ανάκτηση πληρωμών"
+msgid "Automatic payment checks"
+msgstr "Αυτόματοι έλεγχοι πληρωμών"
 
 #: includes/class-epay-paycenter-gateway.php:284
-msgid "Use ePay FOLLOW_UP to reconcile missing callbacks"
-msgstr "Χρήση του ePay FOLLOW_UP για πληρωμές με χαμένο callback"
+msgid "Ask ePay for the result when it does not reach the shop"
+msgstr "Ερώτηση στην ePay όταν το αποτέλεσμα δεν φτάνει στο κατάστημα"
 
 #: includes/class-epay-paycenter-gateway.php:286
-msgid "Verify the channel above, then enable recovery and save. Only an exact approved bank response can mark an order paid."
-msgstr "Επαληθεύστε το κανάλι παραπάνω, ενεργοποιήστε την ανάκτηση και αποθηκεύστε. Μόνο ακριβής επιβεβαίωση έγκρισης από την τράπεζα μπορεί να χαρακτηρίσει μια παραγγελία ως πληρωμένη."
+msgid "Run the test above first, then turn this on and save. An order is marked as paid only when the bank confirms the payment."
+msgstr "Κάντε πρώτα την παραπάνω δοκιμή, μετά ενεργοποιήστε το και αποθηκεύστε. Μια παραγγελία σημειώνεται ως πληρωμένη μόνο όταν η τράπεζα επιβεβαιώσει την πληρωμή."
 
 #: includes/class-epay-paycenter-gateway.php:289
-msgid "Recheck payments for (hours)"
-msgstr "Διάρκεια επανελέγχων (ώρες)"
+msgid "Keep checking payments for (hours)"
+msgstr "Διάρκεια ελέγχων πληρωμής (ώρες)"
 
 #: includes/class-epay-paycenter-gateway.php:297
-msgid "1–168 hours from each payment attempt (default: 48). Applies to new and ongoing checks, not expired or reviewed cases. Technical failures may receive up to two extra hourly retries; WordPress scheduling can delay checks. Stock reservation is separate."
-msgstr "1–168 ώρες από κάθε προσπάθεια πληρωμής (προεπιλογή: 48). Αφορά νέους και συνεχιζόμενους ελέγχους, όχι ληγμένες ή ελεγμένες περιπτώσεις. Σε τεχνική αποτυχία μπορεί να γίνουν έως δύο επιπλέον ωριαίες επαναλήψεις. Ο προγραμματισμός του WordPress μπορεί να καθυστερήσει τους ελέγχους. Η δέσμευση αποθέματος είναι ανεξάρτητη."
+msgid "How long to check each payment attempt: 1 to 168 hours (default 48). Checks that have already ended do not restart. After a technical problem, there may be up to two extra checks. This does not change how long stock is reserved."
+msgstr "Για πόσο ελέγχεται κάθε προσπάθεια πληρωμής: 1 έως 168 ώρες (προεπιλογή 48). Οι έλεγχοι που έχουν τελειώσει δεν ξεκινούν ξανά. Μετά από τεχνικό πρόβλημα μπορεί να γίνουν έως δύο επιπλέον έλεγχοι. Δεν αλλάζει ο χρόνος δέσμευσης αποθέματος."
 
 #: includes/class-epay-paycenter-gateway.php:300
 msgid "ePay stock reservation"
 msgstr "Δέσμευση αποθέματος ePay"
 
 #: includes/class-epay-paycenter-gateway.php:308
-msgid "Minutes to reserve stock for unpaid ePay orders (default: 240 / four hours). Changing the recheck duration does not extend stock reservation."
-msgstr "Λεπτά δέσμευσης αποθέματος για απλήρωτες παραγγελίες ePay (προεπιλογή: 240 / τέσσερις ώρες). Η αλλαγή της διάρκειας επανελέγχων δεν παρατείνει τη δέσμευση αποθέματος."
+msgid "How many minutes to hold stock for an unpaid ePay order (default 240, which is four hours). This is separate from how long payments are checked."
+msgstr "Για πόσα λεπτά κρατιέται το απόθεμα για μια απλήρωτη παραγγελία ePay (προεπιλογή 240, δηλαδή τέσσερις ώρες). Είναι ανεξάρτητο από τη διάρκεια ελέγχων πληρωμής."
 
 #: includes/class-epay-paycenter-gateway.php:311
 msgid "Logging"
 msgstr "Καταγραφή"
 
 #: includes/class-epay-paycenter-gateway.php:313
-msgid "Enable debug logging to WooCommerce → Status → Logs (source: epay-paycenter). Credentials are never logged."
-msgstr "Ενεργοποίηση λεπτομερούς καταγραφής στο WooCommerce → Κατάσταση → Αρχεία καταγραφής (πηγή: epay-paycenter). Τα στοιχεία πρόσβασης δεν καταγράφονται ποτέ."
+msgid "Save detailed ePay logs in WooCommerce → Status → Logs (source: epay-paycenter). Login details are never saved."
+msgstr "Αποθήκευση αναλυτικών αρχείων ePay στο WooCommerce → Κατάσταση → Αρχεία καταγραφής (πηγή: epay-paycenter). Τα στοιχεία πρόσβασης δεν αποθηκεύονται ποτέ."
 
 #: includes/class-epay-paycenter-gateway.php:346
 msgid "ePay Paycenter for WooCommerce"
@@ -321,12 +321,12 @@ msgid "General"
 msgstr "Γενικά"
 
 #: includes/class-epay-paycenter-gateway.php:493
-msgid "Merchant credentials"
-msgstr "Στοιχεία πρόσβασης εμπόρου"
+msgid "ePay login details"
+msgstr "Στοιχεία πρόσβασης ePay"
 
 #: includes/class-epay-paycenter-gateway.php:495
-msgid "Credentials are provided by Euronet Merchant Services. Test and live accounts use separate credential sets."
-msgstr "Τα στοιχεία πρόσβασης σας τα δίνει η Euronet Merchant Services. Ο δοκιμαστικός και ο πραγματικός λογαριασμός χρησιμοποιούν διαφορετικά στοιχεία."
+msgid "You get these from Euronet Merchant Services. Test and live accounts have different ones."
+msgstr "Σας τα δίνει η Euronet Merchant Services. Ο δοκιμαστικός και ο πραγματικός λογαριασμός έχουν διαφορετικά στοιχεία."
 
 #: includes/class-epay-paycenter-gateway.php:499
 msgid "Payment behaviour"
@@ -337,17 +337,17 @@ msgid "Installments"
 msgstr "Δόσεις"
 
 #: includes/class-epay-paycenter-gateway.php:506
-msgid "Activation by Euronet Merchant Services is required. Installments are interest-free for the customer (the merchant absorbs the bank commission). Installments are not available for IRIS payments."
-msgstr "Απαιτείται ενεργοποίηση από την Euronet Merchant Services. Οι δόσεις είναι άτοκες για τον πελάτη (η προμήθεια καλύπτεται από τον έμπορο). Δεν διατίθενται δόσεις για πληρωμές IRIS."
+msgid "Euronet Merchant Services must activate installments first. Customers pay no interest; the shop pays the bank commission. Installments do not work with IRIS."
+msgstr "Οι δόσεις πρέπει πρώτα να ενεργοποιηθούν από την Euronet Merchant Services. Οι πελάτες δεν πληρώνουν τόκο· την προμήθεια της τράπεζας την πληρώνει το κατάστημα. Δεν ισχύουν για πληρωμές IRIS."
 
 #: includes/class-epay-paycenter-gateway.php:510
 #: includes/class-epay-paycenter-gateway.php:1905
-msgid "Missing-response recovery"
-msgstr "Ανάκτηση χαμένης απάντησης"
+msgid "Missing payment results"
+msgstr "Αποτελέσματα πληρωμής που λείπουν"
 
 #: includes/class-epay-paycenter-gateway.php:512
-msgid "These controls recover payments that ePay later resolves through DIAS but cannot send back through the normal callback flow."
-msgstr "Αυτές οι ρυθμίσεις ανακτούν πληρωμές που η ePay οριστικοποιεί αργότερα μέσω ΔΙΑΣ αλλά δεν μπορεί να επιστρέψει με την κανονική ροή callback."
+msgid "Sometimes a payment succeeds but ePay's result does not reach the shop. These settings find those payments."
+msgstr "Μερικές φορές μια πληρωμή πετυχαίνει, αλλά το αποτέλεσμα της ePay δεν φτάνει στο κατάστημα. Αυτές οι ρυθμίσεις βρίσκουν τέτοιες πληρωμές."
 
 #: includes/class-epay-paycenter-gateway.php:516
 msgid "Advanced & logging"
@@ -358,40 +358,40 @@ msgid "Website URL"
 msgstr "URL ιστοσελίδας"
 
 #: includes/class-epay-paycenter-gateway.php:574
-msgid "Your site origin. This is the URL from which test or live transactions are initiated."
-msgstr "Η αρχή (origin) της ιστοσελίδας σας. Είναι το URL από όπου ξεκινούν οι δοκιμαστικές ή πραγματικές συναλλαγές."
+msgid "Your shop's web address."
+msgstr "Η διεύθυνση του καταστήματός σας."
 
 #: includes/class-epay-paycenter-gateway.php:577
 msgid "Referrer URL"
 msgstr "Referrer URL"
 
 #: includes/class-epay-paycenter-gateway.php:579
-msgid "Page that initiates the payment. Paycenter receives the POST from the auto-submit form rendered on the order pay page that follows checkout."
-msgstr "Η σελίδα που ξεκινάει την πληρωμή. Το Paycenter λαμβάνει το POST από τη φόρμα αυτόματης υποβολής που εμφανίζεται στη σελίδα πληρωμής της παραγγελίας, μετά το ταμείο."
+msgid "The page that sends the customer to ePay."
+msgstr "Η σελίδα που στέλνει τον πελάτη στην ePay."
 
 #: includes/class-epay-paycenter-gateway.php:582
 msgid "Success URL"
 msgstr "Success URL"
 
 #: includes/class-epay-paycenter-gateway.php:584
-msgid "Paycenter posts the successful transaction response to this URL. The plugin verifies it via HMAC-SHA256 HashKey before marking the order paid."
-msgstr "Το Paycenter στέλνει (POST) την απόκριση επιτυχούς συναλλαγής σε αυτό το URL. Το πρόσθετο την επαληθεύει με HashKey HMAC-SHA256 πριν χαρακτηρίσει την παραγγελία πληρωμένη."
+msgid "Where ePay sends the result of a successful payment. The plugin checks that it is genuine before marking the order as paid."
+msgstr "Εδώ στέλνει η ePay το αποτέλεσμα μιας επιτυχημένης πληρωμής. Το πρόσθετο ελέγχει ότι είναι γνήσιο πριν σημειώσει την παραγγελία ως πληρωμένη."
 
 #: includes/class-epay-paycenter-gateway.php:587
 msgid "Failure URL"
 msgstr "Failure URL"
 
 #: includes/class-epay-paycenter-gateway.php:589
-msgid "Paycenter posts a failed-transaction response to this URL. The plugin handler uses ResultCode / StatusFlag to flag the order as failed."
-msgstr "Το Paycenter στέλνει (POST) την απόκριση αποτυχημένης συναλλαγής σε αυτό το URL. Το πρόσθετο χρησιμοποιεί τα ResultCode / StatusFlag για να χαρακτηρίσει την παραγγελία αποτυχημένη."
+msgid "Where ePay sends the result of a failed payment."
+msgstr "Εδώ στέλνει η ePay το αποτέλεσμα μιας αποτυχημένης πληρωμής."
 
 #: includes/class-epay-paycenter-gateway.php:592
 msgid "Backlink URL"
 msgstr "Backlink URL"
 
 #: includes/class-epay-paycenter-gateway.php:594
-msgid "URL the customer is sent to when pressing \"Cancel\" on the Paycenter page. The plugin appends a per-order token automatically via the ParamBackLink field at ticket creation."
-msgstr "Η διεύθυνση όπου μεταφέρεται ο πελάτης όταν πατήσει «Ακύρωση» στη σελίδα του Paycenter. Το πρόσθετο προσθέτει αυτόματα ένα token ανά παραγγελία μέσω του πεδίου ParamBackLink κατά τη δημιουργία του ticket."
+msgid "Where the customer returns after pressing \"Cancel\" on the ePay page."
+msgstr "Εδώ επιστρέφει ο πελάτης όταν πατήσει «Ακύρωση» στη σελίδα της ePay."
 
 #: includes/class-epay-paycenter-gateway.php:611
 msgid "Outbound IP (the value ePay needs)"
@@ -402,32 +402,32 @@ msgid "Not detected automatically"
 msgstr "Δεν εντοπίζεται αυτόματα"
 
 #: includes/class-epay-paycenter-gateway.php:613
-msgid "The address this server uses when it calls the Paycenter ticketing service, and the one to register with Euronet Merchant Services. WordPress cannot read it, because only a request to an outside host reveals it. To find it, run  curl -4 https://api.ipify.org  on the server over SSH, or ask your hosting provider for the outbound (egress) IP. Hosts and developers can publish it here with the epay_paycenter_outbound_ip filter."
-msgstr "Η διεύθυνση που χρησιμοποιεί ο server όταν καλεί την υπηρεσία έκδοσης εισιτηρίων του Paycenter, και αυτή που πρέπει να δηλωθεί στην Euronet Merchant Services. Το WordPress δεν μπορεί να τη διαβάσει, γιατί αποκαλύπτεται μόνο από ένα αίτημα προς εξωτερικό διακομιστή. Για να τη βρείτε, εκτελέστε  curl -4 https://api.ipify.org  στον server μέσω SSH, ή ζητήστε από τον πάροχο φιλοξενίας την εξερχόμενη IP. Οι πάροχοι και οι προγραμματιστές μπορούν να τη δηλώσουν εδώ με το φίλτρο epay_paycenter_outbound_ip."
+msgid "The address this server uses to contact ePay. Give this one to Euronet Merchant Services. WordPress cannot detect it, so ask your hosting provider for the server's outbound IP. If you have SSH access, you can run  curl -4 https://api.ipify.org  on the server. Developers can show it here with the epay_paycenter_outbound_ip filter."
+msgstr "Η διεύθυνση με την οποία ο server επικοινωνεί με την ePay. Αυτήν δίνετε στην Euronet Merchant Services. Το WordPress δεν μπορεί να τη βρει, οπότε ζητήστε από τον πάροχο φιλοξενίας την εξερχόμενη IP του server. Αν έχετε πρόσβαση SSH, εκτελέστε  curl -4 https://api.ipify.org  στον server. Οι προγραμματιστές μπορούν να την εμφανίσουν εδώ με το φίλτρο epay_paycenter_outbound_ip."
 
 #: includes/class-epay-paycenter-gateway.php:616
-msgid "Website IP (not the value for ePay)"
-msgstr "IP ιστότοπου (δεν είναι η τιμή για την ePay)"
+msgid "Website IP (do not give this to ePay)"
+msgstr "IP ιστότοπου (μην τη δώσετε στην ePay)"
 
 #: includes/class-epay-paycenter-gateway.php:617
 msgid "Not detected"
 msgstr "Δεν εντοπίστηκε"
 
 #: includes/class-epay-paycenter-gateway.php:618
-msgid "The address this site is served on, as reported by WordPress. Behind a reverse proxy, load balancer, NAT or on a server with more than one IP, this is not the address that reaches Paycenter. Do not give this value to the bank unless your hosting provider has confirmed that the incoming and outgoing addresses are the same."
-msgstr "Η διεύθυνση στην οποία εξυπηρετείται ο ιστότοπος, όπως την αναφέρει το WordPress. Πίσω από reverse proxy, load balancer, NAT ή σε server με περισσότερες από μία IP, δεν είναι η διεύθυνση που φτάνει στο Paycenter. Μην δηλώσετε αυτή την τιμή στην τράπεζα, εκτός αν ο πάροχος φιλοξενίας σας έχει επιβεβαιώσει ότι η εισερχόμενη και η εξερχόμενη διεύθυνση ταυτίζονται."
+msgid "The address visitors use to reach this site. It can differ from the one that contacts ePay. Do not give it to the bank unless your hosting provider confirms that they are the same."
+msgstr "Η διεύθυνση από την οποία μπαίνουν οι επισκέπτες στον ιστότοπο. Μπορεί να διαφέρει από αυτήν που επικοινωνεί με την ePay. Μην τη δώσετε στην τράπεζα, εκτός αν ο πάροχος φιλοξενίας επιβεβαιώσει ότι είναι ίδιες."
 
 #: includes/class-epay-paycenter-gateway.php:621
-msgid "Response method"
-msgstr "Μέθοδος απόκρισης"
+msgid "How results are sent"
+msgstr "Τρόπος αποστολής αποτελεσμάτων"
 
 #: includes/class-epay-paycenter-gateway.php:622
 msgid "POST (recommended). GET is also accepted."
 msgstr "POST (συνιστάται). Γίνεται δεκτό και το GET."
 
 #: includes/class-epay-paycenter-gateway.php:623
-msgid "Method Paycenter uses to deliver the transaction response to the Success / Failure URLs. The plugin handler accepts both; POST is the recommended choice on the merchant form."
-msgstr "Η μέθοδος με την οποία το Paycenter στέλνει την απόκριση συναλλαγής στα URL Success / Failure. Το πρόσθετο δέχεται και τα δύο· στη φόρμα εμπόρου συνιστάται το POST."
+msgid "How ePay sends payment results to the Success and Failure URLs. Choose POST on the bank's form."
+msgstr "Ο τρόπος που στέλνει η ePay τα αποτελέσματα πληρωμής στα URL Success και Failure. Επιλέξτε POST στη φόρμα της τράπεζας."
 
 #: includes/class-epay-paycenter-gateway.php:783
 msgid "Enter a whole number of hours from 1 to 168."
@@ -438,8 +438,8 @@ msgid "Order could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση της παραγγελίας."
 
 #: includes/class-epay-paycenter-gateway.php:1054
-msgid "Awaiting Paycenter payment."
-msgstr "Σε αναμονή πληρωμής μέσω Paycenter."
+msgid "Waiting for the customer to pay on the ePay page."
+msgstr "Αναμένεται η πληρωμή του πελάτη στη σελίδα της ePay."
 
 #: includes/class-epay-paycenter-gateway.php:1073
 msgid "Order not found."
@@ -455,8 +455,8 @@ msgstr "Το νόμισμα %s δεν υποστηρίζεται από το Pay
 
 #. translators: 1: result code, 2: description
 #: includes/class-epay-paycenter-gateway.php:1544
-msgid "Paycenter ticketing failed. Result code: %1$s. Description: %2$s."
-msgstr "Η έκδοση ticket στο Paycenter απέτυχε. Κωδικός αποτελέσματος: %1$s. Περιγραφή: %2$s."
+msgid "The ePay payment could not be started. Code: %1$s. Reason: %2$s."
+msgstr "Η πληρωμή ePay δεν μπόρεσε να ξεκινήσει. Κωδικός: %1$s. Αιτία: %2$s."
 
 #: includes/class-epay-paycenter-gateway.php:1553
 msgid "We could not start a secure card payment at the moment. Please try again later or choose a different payment method."
@@ -467,28 +467,28 @@ msgid "Return to checkout"
 msgstr "Επιστροφή στο ταμείο"
 
 #: includes/class-epay-paycenter-gateway.php:1574
-msgid "You do not have permission to run this diagnostic."
-msgstr "Δεν έχετε δικαίωμα να εκτελέσετε αυτό το διαγνωστικό."
+msgid "You do not have permission to run this test."
+msgstr "Δεν έχετε δικαίωμα να κάνετε αυτή τη δοκιμή."
 
 #: includes/class-epay-paycenter-gateway.php:1628
-msgid "The self-test POST could not be issued from this server. This usually means the WordPress host cannot reach its own public URL (DNS / loopback / TLS issue). Paycenter callbacks from the bank are a separate ingress path and may still work, but this self-test cannot validate them without loopback connectivity."
-msgstr "Το POST της δοκιμής δεν μπόρεσε να σταλεί από αυτόν τον server. Αυτό συνήθως σημαίνει ότι ο WordPress server δεν μπορεί να φτάσει στη δική του δημόσια διεύθυνση (πρόβλημα DNS / loopback / TLS). Τα callbacks του Paycenter από την τράπεζα ακολουθούν διαφορετική διαδρομή και μπορεί να λειτουργούν, αλλά αυτή η δοκιμή δεν μπορεί να τα επαληθεύσει χωρίς σύνδεση loopback."
+msgid "The test could not run because this server cannot reach its own web address. Ask your hosting provider to check DNS, TLS and loopback connections. Real ePay results may still arrive, but this test cannot confirm it."
+msgstr "Η δοκιμή δεν έγινε, επειδή ο server δεν μπορεί να φτάσει στη δική του διεύθυνση. Ζητήστε από τον πάροχο φιλοξενίας να ελέγξει τις συνδέσεις DNS, TLS και loopback. Τα πραγματικά αποτελέσματα της ePay μπορεί να φτάνουν κανονικά, αλλά η δοκιμή δεν μπορεί να το επιβεβαιώσει."
 
 #: includes/class-epay-paycenter-gateway.php:1724
-msgid "Bank integration data"
-msgstr "Στοιχεία σύνδεσης με την τράπεζα"
+msgid "Details for the bank"
+msgstr "Στοιχεία για την τράπεζα"
 
 #: includes/class-epay-paycenter-gateway.php:1727
-msgid "Values to submit to Euronet Merchant Services"
-msgstr "Τιμές για υποβολή στην Euronet Merchant Services"
+msgid "Send these to Euronet Merchant Services"
+msgstr "Στείλτε τα στην Euronet Merchant Services"
 
 #: includes/class-epay-paycenter-gateway.php:1734
-msgid "Copy the following values into the technical data form provided by Euronet Merchant Services / Piraeus Bank when requesting test or live credentials. Values are generated from this WordPress installation and will change if the site URL moves."
-msgstr "Αντιγράψτε τις παρακάτω τιμές στη φόρμα τεχνικών στοιχείων που σας δίνει η Euronet Merchant Services / Τράπεζα Πειραιώς όταν ζητάτε δοκιμαστικά ή πραγματικά στοιχεία πρόσβασης. Οι τιμές παράγονται από αυτήν την εγκατάσταση WordPress και θα αλλάξουν αν μετακινηθεί η διεύθυνση της ιστοσελίδας."
+msgid "Copy these into the technical form from Euronet Merchant Services / Piraeus Bank when you ask for a test or live account. They change if the site's address changes."
+msgstr "Αντιγράψτε τα στη φόρμα τεχνικών στοιχείων της Euronet Merchant Services / Τράπεζας Πειραιώς όταν ζητάτε δοκιμαστικό ή πραγματικό λογαριασμό. Αλλάζουν αν αλλάξει η διεύθυνση του ιστότοπου."
 
 #: includes/class-epay-paycenter-gateway.php:1752
-msgid "Copy callback URLs to clipboard"
-msgstr "Αντιγραφή διευθύνσεων callback στο πρόχειρο"
+msgid "Copy the addresses"
+msgstr "Αντιγραφή διευθύνσεων"
 
 #: includes/class-epay-paycenter-gateway.php:1754
 #: includes/class-epay-paycenter-gateway.php:1776
@@ -497,25 +497,25 @@ msgid "Copy"
 msgstr "Αντιγραφή"
 
 #: includes/class-epay-paycenter-gateway.php:1774
-msgid "Copy IP address to clipboard"
-msgstr "Αντιγραφή διεύθυνσης IP στο πρόχειρο"
+msgid "Copy the IP address"
+msgstr "Αντιγραφή διεύθυνσης IP"
 
 #: includes/class-epay-paycenter-gateway.php:1816
-msgid "Cloudflare detected on this site"
-msgstr "Εντοπίστηκε Cloudflare σε αυτή την ιστοσελίδα"
+msgid "This site uses Cloudflare"
+msgstr "Ο ιστότοπος χρησιμοποιεί Cloudflare"
 
 #: includes/class-epay-paycenter-gateway.php:1819
-msgid "This store appears to be served through Cloudflare (a CF-Ray / CF-Connecting-IP header was detected on the current request). Requests from Paycenter to your Success / Failure / Backlink URLs therefore reach your site through Cloudflare edge IPs, not only from the web server address shown above. To avoid blocked callbacks, ask Euronet Merchant Services to whitelist the full Cloudflare IPv4 range in addition to your webserver IP."
-msgstr "Αυτό το κατάστημα φαίνεται να εξυπηρετείται μέσω Cloudflare (εντοπίστηκε κεφαλίδα CF-Ray / CF-Connecting-IP στο τρέχον αίτημα). Γι' αυτό, τα αιτήματα από το Paycenter προς τα URL Success / Failure / Backlink φτάνουν στην ιστοσελίδα σας μέσω IP διευθύνσεων της Cloudflare και όχι μόνο από τη διεύθυνση του web server που φαίνεται παραπάνω. Για να μη μπλοκάρονται τα callbacks, ζητήστε από την Euronet Merchant Services να προσθέσει στη λίστα επιτρεπόμενων (whitelist) όλο το εύρος IPv4 της Cloudflare μαζί με την IP του web server σας."
+msgid "This shop appears to use Cloudflare, so ePay's messages reach it through Cloudflare's addresses. To stop them being blocked, ask Euronet Merchant Services to allow all Cloudflare IPv4 ranges as well as your server's IP."
+msgstr "Το κατάστημα φαίνεται να χρησιμοποιεί Cloudflare, οπότε τα μηνύματα της ePay φτάνουν μέσω των διευθύνσεων της Cloudflare. Για να μην μπλοκάρονται, ζητήστε από την Euronet Merchant Services να επιτρέψει όλα τα εύρη IPv4 της Cloudflare μαζί με την IP του server σας."
 
 #: includes/class-epay-paycenter-gateway.php:1822
-msgid "Contact the following addresses and request that the Cloudflare IPv4 ranges be added to your merchant record:"
-msgstr "Επικοινωνήστε με τις παρακάτω διευθύνσεις και ζητήστε να προστεθούν τα εύρη IPv4 της Cloudflare στον φάκελο του εμπόρου σας:"
+msgid "Contact these addresses and ask them to add the Cloudflare IPv4 ranges to your account:"
+msgstr "Επικοινωνήστε με αυτές τις διευθύνσεις και ζητήστε να προσθέσουν τα εύρη IPv4 της Cloudflare στον λογαριασμό σας:"
 
 #. translators: %s: link to Cloudflare's official IPv4 list.
 #: includes/class-epay-paycenter-gateway.php:1839
-msgid "The authoritative Cloudflare IPv4 list is always published at %s and is updated by Cloudflare when their edge network changes."
-msgstr "Η επίσημη λίστα IPv4 της Cloudflare δημοσιεύεται πάντα στο %s και ενημερώνεται από τη Cloudflare όταν αλλάζει το δίκτυό της."
+msgid "The official Cloudflare IPv4 list is at %s. Cloudflare updates it when its network changes."
+msgstr "Η επίσημη λίστα IPv4 της Cloudflare βρίσκεται στο %s. Η Cloudflare την ενημερώνει όταν αλλάζει το δίκτυό της."
 
 #. translators: %d: number of CIDR ranges fetched.
 #: includes/class-epay-paycenter-gateway.php:1852
@@ -525,20 +525,20 @@ msgstr[0] "Τρέχοντα εύρη IPv4 Cloudflare (%d CIDR)"
 msgstr[1] "Τρέχοντα εύρη IPv4 Cloudflare (%d CIDR)"
 
 #: includes/class-epay-paycenter-gateway.php:1859
-msgid "Copy Cloudflare IPv4 ranges to clipboard"
-msgstr "Αντιγραφή των ευρών IPv4 της Cloudflare στο πρόχειρο"
+msgid "Copy the Cloudflare ranges"
+msgstr "Αντιγραφή ευρών Cloudflare"
 
 #: includes/class-epay-paycenter-gateway.php:1861
 msgid "Copy all ranges"
 msgstr "Αντιγραφή όλων"
 
 #: includes/class-epay-paycenter-gateway.php:1865
-msgid "Fetched from Cloudflare and cached for 12 hours. Copy these CIDRs into the email alongside your webserver IP."
-msgstr "Ελήφθησαν από τη Cloudflare και αποθηκεύτηκαν προσωρινά για 12 ώρες. Αντιγράψτε αυτά τα CIDR στο e-mail μαζί με την IP του web server σας."
+msgid "This list comes from Cloudflare and is kept for 12 hours. Copy it into your email together with your server's IP."
+msgstr "Η λίστα προέρχεται από την Cloudflare και διατηρείται για 12 ώρες. Αντιγράψτε την στο email σας μαζί με την IP του server."
 
 #: includes/class-epay-paycenter-gateway.php:1869
-msgid "The live Cloudflare IPv4 list could not be fetched from this server right now. Please copy it manually from the link above."
-msgstr "Η ενημερωμένη λίστα IPv4 της Cloudflare δεν μπόρεσε να ληφθεί αυτή τη στιγμή. Αντιγράψτε την χειροκίνητα από τον παραπάνω σύνδεσμο."
+msgid "The Cloudflare list could not be loaded right now. Copy it from the link above."
+msgstr "Η λίστα της Cloudflare δεν φορτώθηκε αυτή τη στιγμή. Αντιγράψτε την από τον παραπάνω σύνδεσμο."
 
 #: includes/class-epay-paycenter-gateway.php:1893
 msgid "Active"
@@ -551,50 +551,50 @@ msgid "Verified: %s"
 msgstr "Επαληθεύτηκε: %s"
 
 #: includes/class-epay-paycenter-gateway.php:1898
-msgid "Not verified"
-msgstr "Δεν έχει επαληθευτεί"
+msgid "Not tested"
+msgstr "Δεν έχει δοκιμαστεί"
 
 #: includes/class-epay-paycenter-gateway.php:1913
-msgid "Use an ePay order that is already shown as successful in the AdminTool. The test tries eCommerce and then 3DSecure with AcquirerID GR014. It reads the bank result but does not change the order."
-msgstr "Χρησιμοποιήστε μια παραγγελία ePay που εμφανίζεται ήδη επιτυχής στο AdminTool. Η δοκιμή ελέγχει πρώτα eCommerce και έπειτα 3DSecure με AcquirerID GR014. Διαβάζει το αποτέλεσμα της τράπεζας χωρίς να αλλάζει την παραγγελία."
+msgid "Enter an ePay order that AdminTool shows as successful. The test only reads the bank's result. It does not change the order."
+msgstr "Γράψτε μια παραγγελία ePay που εμφανίζεται επιτυχημένη στο AdminTool. Η δοκιμή μόνο διαβάζει το αποτέλεσμα της τράπεζας. Δεν αλλάζει την παραγγελία."
 
 #: includes/class-epay-paycenter-gateway.php:1916
 msgid "Successful order ID"
 msgstr "ID επιτυχημένης παραγγελίας"
 
 #: includes/class-epay-paycenter-gateway.php:1920
-msgid "Verify follow-up channel"
-msgstr "Επαλήθευση καναλιού follow-up"
+msgid "Test payment checks"
+msgstr "Δοκιμή ελέγχων πληρωμής"
 
 #: includes/class-epay-paycenter-gateway.php:1949
-msgid "Callback diagnostics"
-msgstr "Διαγνωστικά callback"
+msgid "Test for blocked results"
+msgstr "Δοκιμή για μπλοκαρισμένα αποτελέσματα"
 
 #: includes/class-epay-paycenter-gateway.php:1952
-msgid "Detect host-WAF interception before going live"
-msgstr "Εντοπίστε παρεμβολή WAF στον server πριν ενεργοποιήσετε πραγματικές πληρωμές"
+msgid "Check that your server does not block ePay"
+msgstr "Ελέγξτε ότι ο server σας δεν μπλοκάρει την ePay"
 
 #: includes/class-epay-paycenter-gateway.php:1957
-msgid "Some shared-hosting firewalls (cPFence, ModSecurity / OWASP CRS, Imunify360, BitNinja, LiteSpeed WAF) can intercept the Paycenter failure callbacks because their payloads contain patterns (dash-only TransactionDateTime, Greek error text, empty HashKey on declined transactions) that look like attack signatures. The test below issues a realistic declined-transaction POST from this WordPress server to the plugin's own callback URL and reports whether it is blocked before it reaches PHP. No order is created or modified; the synthetic payload carries a WAFTEST- merchant reference that no order in the database can match."
-msgstr "Ορισμένα firewalls shared-hosting (cPFence, ModSecurity / OWASP CRS, Imunify360, BitNinja, LiteSpeed WAF) μπορεί να μπλοκάρουν τα callbacks αποτυχίας του Paycenter, επειδή τα payloads τους περιέχουν μοτίβα (TransactionDateTime με μόνο παύλα, ελληνικό κείμενο σφάλματος, κενό HashKey σε απορριφθείσες συναλλαγές) που μοιάζουν με υπογραφές επιθέσεων. Η παρακάτω δοκιμή στέλνει ένα ρεαλιστικό POST απορριφθείσας συναλλαγής από αυτόν τον server WordPress στη δική του διεύθυνση callback και αναφέρει αν μπλοκάρεται πριν φτάσει στην PHP. Δεν δημιουργείται ούτε τροποποιείται παραγγελία· το συνθετικό payload χρησιμοποιεί μια αναφορά εμπόρου WAFTEST- που δεν ταιριάζει με καμία πραγματική παραγγελία στη βάση δεδομένων."
+msgid "Some hosting firewalls block ePay's messages about failed payments because they look like attacks. This test sends a sample failed payment from this server to the shop and tells you whether it arrives. It does not create or change any order."
+msgstr "Ορισμένα firewall φιλοξενίας μπλοκάρουν τα μηνύματα της ePay για αποτυχημένες πληρωμές, επειδή μοιάζουν με επιθέσεις. Η δοκιμή στέλνει ένα δείγμα αποτυχημένης πληρωμής από αυτόν τον server στο κατάστημα και δείχνει αν φτάνει. Δεν δημιουργεί ούτε αλλάζει παραγγελίες."
 
 #: includes/class-epay-paycenter-gateway.php:1960
-msgid "Scope: this exercises your local webserver / host WAF (ModSecurity, cPFence, Imunify360, BitNinja, LiteSpeed). CDN-level WAFs that sit in front of your origin (Cloudflare, Sucuri, Akamai) are not exercised by the loopback POST; their rules must be tested with an external probe."
-msgstr "Σκοπός: αυτή η δοκιμή ελέγχει μόνο το WAF του webserver / host (ModSecurity, cPFence, Imunify360, BitNinja, LiteSpeed). Τα WAF επιπέδου CDN που βρίσκονται μπροστά από τον server σας (Cloudflare, Sucuri, Akamai) δεν ελέγχονται με αυτό το loopback POST· οι κανόνες τους πρέπει να ελεγχθούν με εξωτερικό probe."
+msgid "This tests only your server's own firewall. Services in front of it, such as Cloudflare, Sucuri or Akamai, must be tested from outside."
+msgstr "Ελέγχεται μόνο το firewall του server σας. Υπηρεσίες μπροστά από αυτόν, όπως Cloudflare, Sucuri ή Akamai, πρέπει να ελεγχθούν από έξω."
 
 #: includes/class-epay-paycenter-gateway.php:1965
-msgid "Test callback URL"
-msgstr "Δοκιμή διεύθυνσης callback"
+msgid "Run the test"
+msgstr "Έναρξη δοκιμής"
 
 #. translators: 1: approval code, 2: support reference id.
 #: includes/class-epay-paycenter-handler.php:426
-msgid "Paycenter IRIS payment approved. Approval code: %1$s, Support Reference ID: %2$s."
-msgstr "Η πληρωμή IRIS μέσω Paycenter εγκρίθηκε. Κωδικός έγκρισης: %1$s, Support Reference ID: %2$s."
+msgid "ePay approved this IRIS payment. Approval code: %1$s, Support Reference ID: %2$s."
+msgstr "Η ePay ενέκρινε αυτή την πληρωμή IRIS. Κωδικός έγκρισης: %1$s, Support Reference ID: %2$s."
 
 #. translators: 1: approval code, 2: package no, 3: support reference
 #: includes/class-epay-paycenter-handler.php:433
-msgid "Paycenter card payment approved. Approval code: %1$s, Package: %2$s, Support Reference ID: %3$s."
-msgstr "Η πληρωμή κάρτας μέσω Paycenter εγκρίθηκε. Κωδικός έγκρισης: %1$s, Package: %2$s, Support Reference ID: %3$s."
+msgid "ePay approved this card payment. Approval code: %1$s, Package: %2$s, Support Reference ID: %3$s."
+msgstr "Η ePay ενέκρινε αυτή την πληρωμή με κάρτα. Κωδικός έγκρισης: %1$s, Package: %2$s, Support Reference ID: %3$s."
 
 #. translators: %s: Google Pay PAN type - FPAN (real card number) or DPAN (device token).
 #: includes/class-epay-paycenter-handler.php:449
@@ -602,12 +602,12 @@ msgid "Paid via Google Pay (%s)."
 msgstr "Πληρωμή μέσω Google Pay (%s)."
 
 #: includes/class-epay-paycenter-handler.php:604
-msgid "Paycenter §7 Test Case 3: Recharge attempt on an already-paid order (ResultCode 1048). Order status unchanged."
-msgstr "Paycenter §7 Test Case 3: Προσπάθεια επαναχρέωσης σε ήδη εξοφλημένη παραγγελία (ResultCode 1048). Η κατάσταση της παραγγελίας δεν άλλαξε."
+msgid "The customer tried to pay again for an order that is already paid (code 1048). The order has not changed."
+msgstr "Ο πελάτης προσπάθησε να πληρώσει ξανά μια ήδη πληρωμένη παραγγελία (κωδικός 1048). Η παραγγελία δεν άλλαξε."
 
 #: includes/class-epay-paycenter-handler.php:605
-msgid "Paycenter: non-success callback received for an already-paid order. Order status unchanged."
-msgstr "Paycenter: ελήφθη μη επιτυχές callback για ήδη εξοφλημένη παραγγελία. Η κατάσταση της παραγγελίας δεν άλλαξε."
+msgid "ePay reported an unsuccessful payment for an order that is already paid. The order has not changed."
+msgstr "Η ePay ανέφερε μη επιτυχημένη πληρωμή για μια ήδη πληρωμένη παραγγελία. Η παραγγελία δεν άλλαξε."
 
 #. translators: 1: scenario label, 2: merchant reference, 3: result code, 4: result description, 5: response code, 6: support reference id.
 #: includes/class-epay-paycenter-handler.php:610
@@ -620,88 +620,88 @@ msgid "This order has already been paid. Your new payment attempt was not proces
 msgstr "Η παραγγελία αυτή έχει ήδη εξοφληθεί. Η νέα προσπάθεια πληρωμής δεν εκτελέστηκε και δεν έγινε καμία επιπλέον χρέωση."
 
 #: includes/class-epay-paycenter-handler.php:685
-msgid "Customer cancelled the Paycenter payment."
-msgstr "Ο πελάτης ακύρωσε την πληρωμή στο Paycenter."
+msgid "The customer cancelled the payment on the ePay page."
+msgstr "Ο πελάτης ακύρωσε την πληρωμή στη σελίδα της ePay."
 
 #: includes/class-epay-paycenter-handler.php:689
 msgid "You cancelled the payment process. If your bank shows a charge, contact us before paying again."
 msgstr "Ακυρώσατε τη διαδικασία πληρωμής. Αν βλέπετε χρέωση στην τράπεζά σας, επικοινωνήστε μαζί μας πριν πληρώσετε ξανά."
 
 #: includes/class-epay-paycenter-handler.php:1058
-msgid "Paycenter §5: Communication problem with the transaction processing system."
-msgstr "Paycenter §5: Πρόβλημα επικοινωνίας με το σύστημα επεξεργασίας συναλλαγών."
+msgid "ePay could not reach the payment processing system."
+msgstr "Η ePay δεν μπόρεσε να επικοινωνήσει με το σύστημα πληρωμών."
 
 #: includes/class-epay-paycenter-handler.php:1059
 msgid "A temporary technical issue prevented the payment. Please try again in a few minutes."
 msgstr "Ένα προσωρινό τεχνικό πρόβλημα εμπόδισε την πληρωμή. Δοκιμάστε ξανά σε λίγα λεπτά."
 
 #: includes/class-epay-paycenter-handler.php:1066
-msgid "Paycenter §5: Incorrect card details or unsupported card."
-msgstr "Paycenter §5: Λάθος στοιχεία κάρτας ή μη υποστηριζόμενη κάρτα."
+msgid "The card details were wrong, or the card is not supported."
+msgstr "Τα στοιχεία της κάρτας ήταν λάθος ή η κάρτα δεν υποστηρίζεται."
 
 #: includes/class-epay-paycenter-handler.php:1067
 msgid "We could not validate your card details. Please check the card number, expiry date, and CVV, or try a different card."
 msgstr "Δεν μπορέσαμε να επαληθεύσουμε τα στοιχεία της κάρτας σας. Ελέγξτε τον αριθμό κάρτας, την ημερομηνία λήξης και το CVV, ή δοκιμάστε διαφορετική κάρτα."
 
 #: includes/class-epay-paycenter-handler.php:1078
-msgid "Paycenter §5: Stalled transaction - please verify the transaction status in the epay eCommerce AdminTool before retrying."
-msgstr "Paycenter §5: Εκκρεμής συναλλαγή - ελέγξτε την κατάσταση της συναλλαγής στο epay eCommerce AdminTool πριν ξαναδοκιμάσετε."
+msgid "This payment is stuck. Check its status in AdminTool before trying again."
+msgstr "Αυτή η πληρωμή έχει κολλήσει. Ελέγξτε την κατάστασή της στο AdminTool πριν δοκιμάσετε ξανά."
 
 #: includes/class-epay-paycenter-handler.php:1079
 msgid "A previous payment attempt for this order is still being processed. Please wait a few seconds and try again."
 msgstr "Μια προηγούμενη προσπάθεια πληρωμής για αυτήν την παραγγελία εκτελείται ακόμη. Περιμένετε λίγα δευτερόλεπτα και δοκιμάστε ξανά."
 
 #: includes/class-epay-paycenter-handler.php:1091
-msgid "Paycenter §5: Recharge attempt (MerchantReference reused)."
-msgstr "Paycenter §5: Προσπάθεια επαναχρέωσης (επαναχρησιμοποίηση MerchantReference)."
+msgid "This payment reference has already been used."
+msgstr "Αυτός ο κωδικός πληρωμής έχει ήδη χρησιμοποιηθεί."
 
 #: includes/class-epay-paycenter-handler.php:1092
 msgid "The payment could not be processed because this payment reference has already been used. Please refresh the page and start a new payment. If you have already paid for this order, please contact us before paying again."
 msgstr "Η πληρωμή δεν μπόρεσε να ολοκληρωθεί επειδή αυτή η αναφορά πληρωμής έχει ήδη χρησιμοποιηθεί. Ανανεώστε τη σελίδα και ξεκινήστε νέα πληρωμή. Αν έχετε ήδη πληρώσει γι' αυτήν την παραγγελία, επικοινωνήστε μαζί μας πριν πληρώσετε ξανά."
 
 #: includes/class-epay-paycenter-handler.php:1099
-msgid "Paycenter §5: Batch closing."
-msgstr "Paycenter §5: Κλείσιμο πακέτου συναλλαγών."
+msgid "ePay was closing its daily transactions. The customer can try again in a few minutes."
+msgstr "Η ePay έκλεινε τις συναλλαγές της ημέρας. Ο πελάτης μπορεί να δοκιμάσει ξανά σε λίγα λεπτά."
 
 #: includes/class-epay-paycenter-handler.php:1100
 msgid "The payment provider is finalising today's transactions. Please try again in a few minutes."
 msgstr "Ο πάροχος πληρωμών οριστικοποιεί τις σημερινές συναλλαγές. Δοκιμάστε ξανά σε λίγα λεπτά."
 
 #: includes/class-epay-paycenter-handler.php:1107
-msgid "Paycenter §5: Temporary technical problem."
-msgstr "Paycenter §5: Προσωρινό τεχνικό πρόβλημα."
+msgid "ePay had a temporary technical problem."
+msgstr "Η ePay είχε προσωρινό τεχνικό πρόβλημα."
 
 #: includes/class-epay-paycenter-handler.php:1108
 msgid "A temporary issue prevented the payment. Please try again in a few minutes."
 msgstr "Ένα προσωρινό πρόβλημα εμπόδισε την πληρωμή. Δοκιμάστε ξανά σε λίγα λεπτά."
 
 #: includes/class-epay-paycenter-handler.php:1117
-msgid "Paycenter §9: Anti-fraud review - detail withheld from customer by spec."
-msgstr "Paycenter §9: Έλεγχος κατά της απάτης - η λεπτομέρεια δεν εμφανίζεται στον πελάτη σύμφωνα με τις προδιαγραφές."
+msgid "ePay's fraud check stopped this payment. The customer was not told why, as ePay requires."
+msgstr "Ο έλεγχος απάτης της ePay σταμάτησε αυτή την πληρωμή. Ο πελάτης δεν ενημερώθηκε για τον λόγο, όπως απαιτεί η ePay."
 
 #: includes/class-epay-paycenter-handler.php:1118
 msgid "Payment could not be authorised. Please try a different payment method."
 msgstr "Η πληρωμή δεν μπόρεσε να εγκριθεί. Δοκιμάστε διαφορετικό τρόπο πληρωμής."
 
 #: includes/class-epay-paycenter-handler.php:1129
-msgid "Paycenter §5: Unclassified failure."
-msgstr "Paycenter §5: Μη κατηγοριοποιημένη αποτυχία."
+msgid "The payment failed for an unknown reason."
+msgstr "Η πληρωμή απέτυχε για άγνωστο λόγο."
 
 #: includes/class-epay-paycenter-handler.php:1130
 msgid "Payment could not be completed. Please try again or use a different payment method."
 msgstr "Η πληρωμή δεν ολοκληρώθηκε. Δοκιμάστε ξανά ή χρησιμοποιήστε διαφορετικό τρόπο πληρωμής."
 
 #: includes/class-epay-paycenter-handler.php:1171
-msgid "Paycenter payment is not yet confirmed. Order placed on hold; check the bank result before cancelling or refunding."
-msgstr "Η πληρωμή μέσω Paycenter δεν έχει επιβεβαιωθεί ακόμη. Η παραγγελία τέθηκε σε αναμονή· ελέγξτε το αποτέλεσμα στην τράπεζα πριν την ακυρώσετε ή επιστρέψετε χρήματα."
+msgid "ePay has not confirmed this payment yet, so the order is on hold. Check the bank result before cancelling or refunding."
+msgstr "Η ePay δεν έχει επιβεβαιώσει ακόμη την πληρωμή, οπότε η παραγγελία είναι σε αναμονή. Ελέγξτε το αποτέλεσμα της τράπεζας πριν την ακυρώσετε ή επιστρέψετε χρήματα."
 
 #: includes/class-epay-paycenter-handler.php:1173
-msgid "Paycenter §5: IRIS payment decline."
-msgstr "Paycenter §5: Απόρριψη πληρωμής IRIS."
+msgid "The IRIS payment was declined."
+msgstr "Η πληρωμή IRIS απορρίφθηκε."
 
 #: includes/class-epay-paycenter-handler.php:1175
-msgid "Paycenter §5: Issuer decline."
-msgstr "Paycenter §5: Απόρριψη από τον εκδότη της κάρτας."
+msgid "The card's bank declined the payment."
+msgstr "Η τράπεζα της κάρτας απέρριψε την πληρωμή."
 
 #. translators: 1: scenario label, 2: merchant reference, 3: response code, 4: response description, 5: support reference id.
 #: includes/class-epay-paycenter-handler.php:1184
@@ -763,8 +763,8 @@ msgid "Your card was declined. Please try a different card or contact your bank.
 msgstr "Η κάρτα σας απορρίφθηκε. Δοκιμάστε διαφορετική κάρτα ή επικοινωνήστε με την τράπεζά σας."
 
 #: includes/class-epay-paycenter-legacy-callback-compat.php:70
-msgid "The Papaki Piraeus Bank gateway is active and owns the WC_Piraeusbank_Gateway callback route. Deactivate Papaki before relying on this plugin's compatibility route, and do not switch gateways while a payment is in flight."
-msgstr "Η πύλη Τράπεζας Πειραιώς της Papaki είναι ενεργή και χειρίζεται το callback WC_Piraeusbank_Gateway. Απενεργοποιήστε την Papaki πριν χρησιμοποιήσετε τη συμβατή διεύθυνση αυτού του προσθέτου. Μην αλλάζετε πύλη ενώ μια πληρωμή βρίσκεται σε εξέλιξη."
+msgid "The Papaki Piraeus Bank gateway is also active and receives payment results sent to the old address. Deactivate it before using this plugin in its place. Do not switch while a customer is paying."
+msgstr "Η πύλη Τράπεζας Πειραιώς της Papaki είναι επίσης ενεργή και λαμβάνει τα αποτελέσματα πληρωμής στην παλιά διεύθυνση. Απενεργοποιήστε την πριν χρησιμοποιήσετε αυτό το πρόσθετο στη θέση της. Μην κάνετε την αλλαγή ενώ πληρώνει κάποιος πελάτης."
 
 #: includes/class-epay-paycenter-plugin.php:246
 msgid "Copied"
@@ -775,60 +775,60 @@ msgid "Press Ctrl+C to copy"
 msgstr "Πατήστε Ctrl+C για αντιγραφή"
 
 #: includes/class-epay-paycenter-plugin.php:248
-msgid "Testing callback URL…"
-msgstr "Δοκιμή διεύθυνσης callback…"
+msgid "Running the test…"
+msgstr "Η δοκιμή εκτελείται…"
 
 #: includes/class-epay-paycenter-plugin.php:249
-msgid "Callback handler reached. This does not verify delivery from the bank."
-msgstr "Το αίτημα έφτασε στον χειριστή callback. Αυτό δεν επιβεβαιώνει την παράδοση από την τράπεζα."
+msgid "The test message arrived. This does not prove that messages from the bank also arrive."
+msgstr "Το δοκιμαστικό μήνυμα έφτασε. Αυτό δεν αποδεικνύει ότι φτάνουν και τα μηνύματα της τράπεζας."
 
 #: includes/class-epay-paycenter-plugin.php:250
-msgid "The callback handler could not be verified."
-msgstr "Δεν ήταν δυνατή η επαλήθευση του χειριστή callback."
+msgid "The test could not confirm that the message arrived."
+msgstr "Η δοκιμή δεν μπόρεσε να επιβεβαιώσει ότι το μήνυμα έφτασε."
 
 #: includes/class-epay-paycenter-plugin.php:251
-msgid "Callback URL blocked by a host WAF / firewall. Real Paycenter callbacks will fail until this URL is whitelisted."
-msgstr "Η διεύθυνση callback μπλοκάρεται από WAF ή firewall του server. Οι πραγματικές αποκρίσεις του Paycenter θα αποτυγχάνουν μέχρι να επιτραπεί αυτή η διεύθυνση."
+msgid "Your server's firewall blocked the test message. Ask your hosting provider to allow this address, or real ePay results may not arrive."
+msgstr "Το firewall του server μπλόκαρε το δοκιμαστικό μήνυμα. Ζητήστε από τον πάροχο φιλοξενίας να επιτρέψει αυτή τη διεύθυνση, αλλιώς τα πραγματικά αποτελέσματα της ePay μπορεί να μη φτάνουν."
 
 #: includes/class-epay-paycenter-plugin.php:252
-msgid "Callback URL returned a server error. Inspect the WooCommerce → Status → Logs panel and your webserver error log."
-msgstr "Η διεύθυνση callback επέστρεψε σφάλμα server. Δείτε τα αρχεία καταγραφής στο WooCommerce → Κατάσταση → Αρχεία καταγραφής και το error log του web server σας."
+msgid "The shop returned an error. Check WooCommerce → Status → Logs and the server's error log."
+msgstr "Το κατάστημα επέστρεψε σφάλμα. Δείτε το WooCommerce → Κατάσταση → Αρχεία καταγραφής και το αρχείο σφαλμάτων του server."
 
 #: includes/class-epay-paycenter-plugin.php:253
-msgid "No response received from the callback URL. Check DNS / loopback connectivity from this host."
-msgstr "Δεν λήφθηκε απόκριση από τη διεύθυνση callback. Ελέγξτε τη σύνδεση DNS / loopback από αυτόν τον server."
+msgid "There was no reply. Ask your hosting provider to check DNS and loopback connections on this server."
+msgstr "Δεν υπήρξε απάντηση. Ζητήστε από τον πάροχο φιλοξενίας να ελέγξει τις συνδέσεις DNS και loopback του server."
 
 #: includes/class-epay-paycenter-plugin.php:254
-msgid "The self-test could not reach the callback URL from this server."
-msgstr "Η δοκιμή δεν μπόρεσε να φτάσει στη διεύθυνση callback από αυτόν τον server."
+msgid "The test could not reach the shop from this server."
+msgstr "Η δοκιμή δεν μπόρεσε να φτάσει στο κατάστημα από αυτόν τον server."
 
 #: includes/class-epay-paycenter-plugin.php:255
 msgid "HTTP status:"
 msgstr "Κατάσταση HTTP:"
 
 #: includes/class-epay-paycenter-plugin.php:256
-msgid "Response headers (filtered):"
-msgstr "Κεφαλίδες απόκρισης (φιλτραρισμένες):"
+msgid "Reply headers (filtered):"
+msgstr "Κεφαλίδες απάντησης (φιλτραρισμένες):"
 
 #: includes/class-epay-paycenter-plugin.php:257
-msgid "Response body snippet:"
-msgstr "Απόσπασμα σώματος απόκρισης:"
+msgid "Start of the reply:"
+msgstr "Αρχή της απάντησης:"
 
 #: includes/class-epay-paycenter-plugin.php:258
-msgid "Target URL:"
-msgstr "Διεύθυνση προορισμού:"
+msgid "Address tested:"
+msgstr "Διεύθυνση που δοκιμάστηκε:"
 
 #: includes/class-epay-paycenter-plugin.php:259
-msgid "Network error. The browser could not reach admin-ajax.php."
-msgstr "Σφάλμα δικτύου. Ο browser δεν μπόρεσε να φτάσει στο admin-ajax.php."
+msgid "Network error. Check your connection and try again."
+msgstr "Σφάλμα δικτύου. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
 
 #: includes/class-epay-paycenter-plugin.php:260
-msgid "Checking the bank with both supported channels…"
-msgstr "Έλεγχος της τράπεζας και με τα δύο υποστηριζόμενα κανάλια…"
+msgid "Asking the bank…"
+msgstr "Ερώτηση στην τράπεζα…"
 
 #: includes/class-epay-paycenter-plugin.php:261
-msgid "Enter a successful ePay order ID first."
-msgstr "Εισαγάγετε πρώτα το ID μιας επιτυχημένης παραγγελίας ePay."
+msgid "First enter the ID of a successful ePay order."
+msgstr "Γράψτε πρώτα το ID μιας επιτυχημένης παραγγελίας ePay."
 
 #: includes/class-epay-paycenter-plugin.php:262
 msgid "Verified channel:"
@@ -859,215 +859,195 @@ msgid "ePay Paycenter for WooCommerce requires WooCommerce to be installed and a
 msgstr "Το πρόσθετο ePay Paycenter χρειάζεται να είναι εγκατεστημένο και ενεργό το WooCommerce."
 
 #: includes/class-epay-paycenter-reconciliation.php:142
-msgid "Choose an order paid through this ePay gateway."
-msgstr "Επιλέξτε μια παραγγελία που πληρώθηκε μέσω αυτής της πύλης ePay."
+msgid "Choose an order that was paid through ePay."
+msgstr "Επιλέξτε μια παραγγελία που πληρώθηκε μέσω ePay."
 
 #: includes/class-epay-paycenter-reconciliation.php:150
-msgid "Save the ePay merchant credentials before testing follow-up."
-msgstr "Αποθηκεύστε τα διαπιστευτήρια εμπόρου ePay πριν δοκιμάσετε το follow-up."
+msgid "Save the ePay login details before running this test."
+msgstr "Αποθηκεύστε τα στοιχεία πρόσβασης ePay πριν κάνετε αυτή τη δοκιμή."
 
 #: includes/class-epay-paycenter-reconciliation.php:158
-msgid "No issued MerchantReference was found for this order."
-msgstr "Δεν βρέθηκε εκδοθέν MerchantReference για αυτή την παραγγελία."
+msgid "This order has no ePay reference."
+msgstr "Αυτή η παραγγελία δεν έχει κωδικό αναφοράς ePay."
 
 #: includes/class-epay-paycenter-reconciliation.php:204
-msgid "Channel verified. Enable automatic reconciliation below and save the settings to start recovery."
-msgstr "Το κανάλι επαληθεύτηκε. Ενεργοποιήστε παρακάτω την αυτόματη συμφωνία και αποθηκεύστε τις ρυθμίσεις για να ξεκινήσει η ανάκτηση."
+msgid "The test worked. Now turn on Automatic payment checks below and save the settings."
+msgstr "Η δοκιμή πέτυχε. Ενεργοποιήστε τώρα τους «Αυτόματους ελέγχους πληρωμών» παρακάτω και αποθηκεύστε τις ρυθμίσεις."
 
 #: includes/class-epay-paycenter-reconciliation.php:212
-msgid "Neither ChannelType returned an approved transaction for that order. Confirm that the order is successful in the ePay AdminTool and try again."
-msgstr "Κανένα ChannelType δεν επέστρεψε εγκεκριμένη συναλλαγή για αυτή την παραγγελία. Επιβεβαιώστε ότι εμφανίζεται επιτυχής στο ePay AdminTool και δοκιμάστε ξανά."
+msgid "The bank did not return a successful payment for this order. Check that AdminTool shows it as successful, then try again."
+msgstr "Η τράπεζα δεν επέστρεψε επιτυχημένη πληρωμή για αυτή την παραγγελία. Βεβαιωθείτε ότι εμφανίζεται επιτυχημένη στο AdminTool και δοκιμάστε ξανά."
 
 #: includes/class-epay-paycenter-reconciliation.php:219
 msgid "You are not allowed to manage WooCommerce payments."
 msgstr "Δεν έχετε δικαίωμα διαχείρισης πληρωμών WooCommerce."
 
 #: includes/class-epay-paycenter-reconciliation.php:225
-msgid "Please wait before running the channel test again."
-msgstr "Περιμένετε λίγο πριν εκτελέσετε ξανά τη δοκιμή καναλιού."
+msgid "Please wait a little before running the test again."
+msgstr "Περιμένετε λίγο πριν κάνετε ξανά τη δοκιμή."
 
 #: includes/class-epay-paycenter-reconciliation.php:256
-msgid "Automatic ePay reconciliation was not enabled. First verify the follow-up channel with a known successful order."
-msgstr "Η αυτόματη συμφωνία ePay δεν ενεργοποιήθηκε. Επαληθεύστε πρώτα το κανάλι follow-up με μία γνωστή επιτυχημένη παραγγελία."
+msgid "Automatic payment checks were not turned on. First run the test with an order that was paid successfully."
+msgstr "Οι αυτόματοι έλεγχοι πληρωμών δεν ενεργοποιήθηκαν. Κάντε πρώτα τη δοκιμή με μια παραγγελία που πληρώθηκε με επιτυχία."
 
 #: includes/class-epay-paycenter-reconciliation.php:638
-msgid "Paycenter follow-up confirmed that every payment attempt was declined."
-msgstr "Το follow-up του Paycenter επιβεβαίωσε ότι όλες οι προσπάθειες πληρωμής απορρίφθηκαν."
+msgid "ePay confirmed that every payment attempt was declined."
+msgstr "Η ePay επιβεβαίωσε ότι όλες οι προσπάθειες πληρωμής απορρίφθηκαν."
 
 #. translators: 1: reference, 2: method, 3: response code, 4: transaction time.
 #: includes/class-epay-paycenter-reconciliation.php:891
-msgid "ePay FOLLOW_UP confirmed payment. MerchantReference: %1$s; method: %2$s; ResponseCode: %3$s; transaction time: %4$s."
-msgstr "Το ePay FOLLOW_UP επιβεβαίωσε την πληρωμή. MerchantReference: %1$s· τρόπος: %2$s· ResponseCode: %3$s· χρόνος συναλλαγής: %4$s."
+msgid "An automatic check with ePay confirmed this payment. MerchantReference: %1$s; method: %2$s; ResponseCode: %3$s; transaction time: %4$s."
+msgstr "Ένας αυτόματος έλεγχος στην ePay επιβεβαίωσε αυτή την πληρωμή. MerchantReference: %1$s· τρόπος: %2$s· ResponseCode: %3$s· χρόνος συναλλαγής: %4$s."
 
 #: includes/class-epay-paycenter-reconciliation.php:899
-msgid "Attention: this payment was recovered after the order had been cancelled or failed. Verify stock and fulfilment before dispatch."
-msgstr "Προσοχή: αυτή η πληρωμή ανακτήθηκε αφού η παραγγελία είχε ακυρωθεί ή αποτύχει. Ελέγξτε το απόθεμα και την εκτέλεση πριν την αποστολή."
+msgid "Attention: this payment was confirmed after the order was cancelled or failed. Check that you still have stock before sending the order."
+msgstr "Προσοχή: η πληρωμή επιβεβαιώθηκε αφού η παραγγελία είχε ακυρωθεί ή αποτύχει. Ελέγξτε ότι υπάρχει ακόμη απόθεμα πριν στείλετε την παραγγελία."
 
 #. translators: %d: number of successful references.
 #: includes/class-epay-paycenter-reconciliation.php:960
-msgid "URGENT: ePay FOLLOW_UP found %d successful MerchantReferences for this order. Check the AdminTool for a possible duplicate charge before fulfilment."
-msgstr "ΕΠΕΙΓΟΝ: το ePay FOLLOW_UP βρήκε %d επιτυχημένα MerchantReferences για αυτή την παραγγελία. Ελέγξτε το AdminTool για πιθανή διπλή χρέωση πριν την εκτέλεση."
+msgid "URGENT: ePay shows %d successful payments for this order. Check AdminTool for a possible double charge before sending the order."
+msgstr "ΕΠΕΙΓΟΝ: η ePay δείχνει %d επιτυχημένες πληρωμές για αυτή την παραγγελία. Ελέγξτε στο AdminTool για πιθανή διπλή χρέωση πριν στείλετε την παραγγελία."
 
 #. translators: 1: stock reservation in minutes, 2: bank-recheck window in hours.
 #: includes/class-epay-paycenter-reconciliation.php:1059
-msgid "ePay payment was not confirmed within the %1$d-minute stock reservation. The bank-recheck window is %2$d hours from each payment attempt."
-msgstr "Η πληρωμή ePay δεν επιβεβαιώθηκε εντός της δέσμευσης αποθέματος των %1$d λεπτών. Η διάρκεια τραπεζικών επανελέγχων είναι %2$d ώρες από κάθε προσπάθεια πληρωμής."
+msgid "ePay did not confirm this payment within %1$d minutes, so the stock is no longer reserved. Automatic checks can continue for up to %2$d hours after each payment attempt."
+msgstr "Η ePay δεν επιβεβαίωσε την πληρωμή μέσα σε %1$d λεπτά, οπότε το απόθεμα δεν κρατιέται πλέον. Οι αυτόματοι έλεγχοι μπορεί να συνεχιστούν έως %2$d ώρες μετά από κάθε προσπάθεια πληρωμής."
 
 #: includes/class-epay-paycenter-review.php:184
-msgid "You cannot review payments."
+msgid "You do not have permission to check payments."
 msgstr "Δεν έχετε δικαίωμα ελέγχου πληρωμών."
 
 #: includes/class-epay-paycenter-review.php:195
-msgid "Review could not be saved. Please try again."
-msgstr "Ο έλεγχος δεν αποθηκεύτηκε. Δοκιμάστε ξανά."
+msgid "This could not be saved. Please try again."
+msgstr "Δεν αποθηκεύτηκε. Δοκιμάστε ξανά."
 
 #: includes/class-epay-paycenter-review.php:221
-msgid "Payment review status is unavailable. Ask the site administrator to check the gateway log."
-msgstr "Δεν είναι διαθέσιμη η κατάσταση των ελέγχων πληρωμών. Ζητήστε από τον διαχειριστή του ιστοτόπου να ελέγξει το αρχείο καταγραφής της πύλης."
-
-#: includes/class-epay-paycenter-review.php:241
-msgid "ePay: payment reviews"
-msgstr "ePay: έλεγχοι πληρωμών"
+msgid "The payments to check could not be loaded. Ask the site administrator to look at the ePay log."
+msgstr "Οι πληρωμές προς έλεγχο δεν φορτώθηκαν. Ζητήστε από τον διαχειριστή του ιστότοπου να δει το αρχείο καταγραφής ePay."
 
 #: includes/class-epay-paycenter-review.php:244
-msgid "Payment discrepancies"
-msgstr "Πληρωμές που χρειάζονται έλεγχο"
+msgid "Paid, but needs attention"
+msgstr "Πληρωμένες που χρειάζονται προσοχή"
 
 #: includes/class-epay-paycenter-review.php:245
-msgid "Check problems"
-msgstr "Τεχνικά προβλήματα ελέγχου"
+msgid "Technical problems"
+msgstr "Τεχνικά προβλήματα"
 
 #: includes/class-epay-paycenter-review.php:246
-msgid "Unconfirmed attempts"
-msgstr "Μη επιβεβαιωμένες προσπάθειες"
+msgid "No result from the bank"
+msgstr "Χωρίς αποτέλεσμα από την τράπεζα"
 
 #: includes/class-epay-paycenter-review.php:247
 msgid "Historical checks"
 msgstr "Παλαιότεροι έλεγχοι"
 
 #: includes/class-epay-paycenter-review.php:248
-msgid "Reviewed cases"
-msgstr "Ελεγμένες περιπτώσεις"
-
-#: includes/class-epay-paycenter-review.php:251
-msgid "The bank confirmed payment. Review the discrepancy before fulfilment. Marking a case reviewed does not change the payment or order."
-msgstr "Η τράπεζα επιβεβαίωσε την πληρωμή. Ελέγξτε την εκκρεμότητα πριν την αποστολή. Η σήμανση ως ελεγμένη δεν αλλάζει την πληρωμή ή την παραγγελία."
-
-#: includes/class-epay-paycenter-review.php:252
-msgid "Ask the site administrator to check the gateway log and resolve these technical problems."
-msgstr "Ζητήστε από τον διαχειριστή του ιστοτόπου να ελέγξει το αρχείο καταγραφής της πύλης και να επιλύσει αυτά τα τεχνικά προβλήματα."
-
-#: includes/class-epay-paycenter-review.php:253
-msgid "Automatic checks ended without a final bank result. Check these references in AdminTool, then mark each case reviewed. An unconfirmed result does not prove payment or failure."
-msgstr "Οι αυτόματοι έλεγχοι ολοκληρώθηκαν χωρίς τελικό αποτέλεσμα από την τράπεζα. Αναζητήστε αυτούς τους κωδικούς στο AdminTool και σημειώστε κάθε περίπτωση ως ελεγμένη. Η έλλειψη επιβεβαίωσης δεν αποδεικνύει ούτε πληρωμή ούτε αποτυχία."
-
-#: includes/class-epay-paycenter-review.php:254
-msgid "These attempts were first checked after the recovery window. Review them in AdminTool when reconciling older orders."
-msgstr "Αυτές οι προσπάθειες ελέγχθηκαν πρώτη φορά αφού έληξε το διάστημα αυτόματης ανάκτησης. Ελέγξτε τις στο AdminTool κατά τη συμφωνία παλαιότερων παραγγελιών."
+msgid "Already checked"
+msgstr "Ήδη ελεγμένες"
 
 #: includes/class-epay-paycenter-review.php:279
-msgid "Automatic recovery: Enabled"
-msgstr "Αυτόματη ανάκτηση: Ενεργή"
+msgid "Automatic checks: On"
+msgstr "Αυτόματοι έλεγχοι: Ενεργοί"
 
 #: includes/class-epay-paycenter-review.php:279
-msgid "Automatic recovery: Disabled"
-msgstr "Αυτόματη ανάκτηση: Ανενεργή"
+msgid "Automatic checks: Off"
+msgstr "Αυτόματοι έλεγχοι: Ανενεργοί"
 
 #: includes/class-epay-paycenter-review.php:280
-msgid "Automatic recovery: Requires verification"
-msgstr "Αυτόματη ανάκτηση: Απαιτείται επαλήθευση"
+msgid "Automatic checks: Test needed"
+msgstr "Αυτόματοι έλεγχοι: Χρειάζεται δοκιμή"
 
 #: includes/class-epay-paycenter-review.php:283
-msgid "Pending-check status is unavailable. Ask the site administrator to check the gateway log."
-msgstr "Δεν είναι διαθέσιμη η κατάσταση των προγραμματισμένων ελέγχων. Ζητήστε από τον διαχειριστή του ιστοτόπου να ελέγξει το αρχείο καταγραφής της πύλης."
+msgid "The payments waiting for a result could not be loaded. Ask the site administrator to look at the ePay log."
+msgstr "Οι πληρωμές που περιμένουν αποτέλεσμα δεν φορτώθηκαν. Ζητήστε από τον διαχειριστή του ιστότοπου να δει το αρχείο καταγραφής ePay."
 
 #. translators: %d: number of payment attempts, not distinct orders.
 #: includes/class-epay-paycenter-review.php:288
-msgid "Awaiting bank result: %d attempt"
-msgid_plural "Awaiting bank result: %d attempts"
-msgstr[0] "Αναμονή αποτελέσματος τράπεζας: %d προσπάθεια"
-msgstr[1] "Αναμονή αποτελέσματος τράπεζας: %d προσπάθειες"
+msgid "Waiting for the bank: %d payment attempt"
+msgid_plural "Waiting for the bank: %d payment attempts"
+msgstr[0] "Αναμονή απάντησης τράπεζας: %d προσπάθεια πληρωμής"
+msgstr[1] "Αναμονή απάντησης τράπεζας: %d προσπάθειες πληρωμής"
 
 #. translators: %d: number of unreviewed exceptions, not distinct orders.
 #: includes/class-epay-paycenter-review.php:296
-msgid "Unreviewed cases: %d"
-msgstr "Εκκρεμείς έλεγχοι: %d"
+msgid "Payments to check: %d"
+msgstr "Πληρωμές προς έλεγχο: %d"
 
 #: includes/class-epay-paycenter-review.php:298
-msgid "No unreviewed payment exceptions."
-msgstr "Δεν υπάρχουν εκκρεμείς περιπτώσεις πληρωμών προς έλεγχο."
+msgid "No payments need checking."
+msgstr "Δεν υπάρχουν πληρωμές προς έλεγχο."
 
 #: includes/class-epay-paycenter-review.php:301
-msgid "Automatic checks are not running. Ask the site administrator to review the gateway settings."
-msgstr "Οι αυτόματοι έλεγχοι δεν εκτελούνται. Ζητήστε από τον διαχειριστή του ιστοτόπου να ελέγξει τις ρυθμίσεις της πύλης."
+msgid "Automatic checks are not running. Ask the site administrator to look at the ePay settings."
+msgstr "Οι αυτόματοι έλεγχοι δεν λειτουργούν. Ζητήστε από τον διαχειριστή του ιστότοπου να δει τις ρυθμίσεις ePay."
 
 #: includes/class-epay-paycenter-review.php:303
-msgid "No recovery run is scheduled. Ask the site administrator to check WordPress scheduled tasks."
-msgstr "Δεν έχει προγραμματιστεί εκτέλεση ανάκτησης. Ζητήστε από τον διαχειριστή του ιστοτόπου να ελέγξει τις προγραμματισμένες εργασίες του WordPress."
+msgid "No automatic check is planned. Ask the site administrator to look at the WordPress scheduled tasks."
+msgstr "Δεν έχει προγραμματιστεί αυτόματος έλεγχος. Ζητήστε από τον διαχειριστή του ιστότοπου να δει τις προγραμματισμένες εργασίες του WordPress."
 
 #: includes/class-epay-paycenter-review.php:305
-msgid "Automatic checks are more than 15 minutes behind. Ask the site administrator to check WordPress scheduled tasks and the gateway log."
-msgstr "Οι αυτόματοι έλεγχοι καθυστερούν πάνω από 15 λεπτά. Ζητήστε από τον διαχειριστή του ιστοτόπου να ελέγξει τις προγραμματισμένες εργασίες του WordPress και το αρχείο καταγραφής της πύλης."
+msgid "Automatic checks are more than 15 minutes late. Ask the site administrator to look at the WordPress scheduled tasks and the ePay log."
+msgstr "Οι αυτόματοι έλεγχοι έχουν καθυστερήσει πάνω από 15 λεπτά. Ζητήστε από τον διαχειριστή του ιστότοπου να δει τις προγραμματισμένες εργασίες του WordPress και το αρχείο καταγραφής ePay."
 
 #: includes/class-epay-paycenter-review.php:310
-msgid "No run recorded yet."
-msgstr "Δεν έχει καταγραφεί ακόμη εκτέλεση."
+msgid "No automatic check has finished yet."
+msgstr "Δεν έχει ολοκληρωθεί ακόμη αυτόματος έλεγχος."
 
 #. translators: %s: recovery run completion time in the site's timezone.
 #: includes/class-epay-paycenter-review.php:315
-msgid "Last recovery run: %s"
-msgstr "Τελευταία εκτέλεση ανάκτησης: %s"
+msgid "Last automatic check: %s"
+msgstr "Τελευταίος αυτόματος έλεγχος: %s"
 
 #: includes/class-epay-paycenter-review.php:321
-msgid "Completed with errors. Ask the site administrator to check the gateway log."
-msgstr "Ολοκληρώθηκε με σφάλματα. Ζητήστε από τον διαχειριστή του ιστοτόπου να ελέγξει το αρχείο καταγραφής της πύλης."
+msgid "Finished with errors. Ask the site administrator to look at the ePay log."
+msgstr "Τελείωσε με σφάλματα. Ζητήστε από τον διαχειριστή του ιστότοπου να δει το αρχείο καταγραφής ePay."
 
 #: includes/class-epay-paycenter-review.php:322
-msgid "Completed without reported errors."
-msgstr "Ολοκληρώθηκε χωρίς αναφερόμενα σφάλματα."
+msgid "Finished with no reported errors."
+msgstr "Τελείωσε χωρίς να αναφερθούν σφάλματα."
 
 #: includes/class-epay-paycenter-review.php:415
-msgid "No final bank result. Check this reference in AdminTool before treating it as paid or unpaid."
-msgstr "Δεν υπάρχει οριστικό αποτέλεσμα από την τράπεζα. Ελέγξτε την αναφορά στο AdminTool πριν θεωρήσετε ότι πληρώθηκε ή όχι."
+msgid "The bank gave no final result. Check AdminTool before treating this as paid or unpaid."
+msgstr "Η τράπεζα δεν έδωσε τελικό αποτέλεσμα. Ελέγξτε το AdminTool πριν τη θεωρήσετε πληρωμένη ή απλήρωτη."
 
 #: includes/class-epay-paycenter-review.php:416
-msgid "Bank confirmed payment, but the order is missing or cannot be fulfilled. Account for the payment in AdminTool."
-msgstr "Η τράπεζα επιβεβαίωσε πληρωμή, αλλά η παραγγελία λείπει ή δεν μπορεί να εκτελεστεί. Ελέγξτε την πληρωμή στο AdminTool."
+msgid "The bank confirmed this payment, but the order is missing or cannot be completed. Find the payment in AdminTool and decide how to handle it."
+msgstr "Η τράπεζα επιβεβαίωσε την πληρωμή, αλλά η παραγγελία λείπει ή δεν μπορεί να ολοκληρωθεί. Βρείτε την πληρωμή στο AdminTool και αποφασίστε πώς θα τη χειριστείτε."
 
 #: includes/class-epay-paycenter-review.php:417
-msgid "Bank confirmed payment for a trashed order. Review the payment before restoring or refunding the order."
-msgstr "Η τράπεζα επιβεβαίωσε πληρωμή για παραγγελία στον κάδο. Ελέγξτε την πληρωμή πριν επαναφέρετε την παραγγελία ή επιστρέψετε χρήματα."
+msgid "The bank confirmed this payment, but the order is in the trash. Check the payment before restoring or refunding the order."
+msgstr "Η τράπεζα επιβεβαίωσε την πληρωμή, αλλά η παραγγελία είναι στον κάδο. Ελέγξτε την πληρωμή πριν επαναφέρετε την παραγγελία ή επιστρέψετε χρήματα."
 
 #: includes/class-epay-paycenter-review.php:418
-msgid "Payment arrived after stock was released. Confirm stock and fulfilment before dispatch."
-msgstr "Η πληρωμή επιβεβαιώθηκε αφού αποδεσμεύτηκε το απόθεμα. Ελέγξτε τη διαθεσιμότητα και την παραγγελία πριν την αποστολή."
+msgid "This payment arrived after the stock was released. Check that you still have stock before sending the order."
+msgstr "Η πληρωμή ήρθε αφού αποδεσμεύτηκε το απόθεμα. Ελέγξτε ότι υπάρχει ακόμη απόθεμα πριν στείλετε την παραγγελία."
 
 #: includes/class-epay-paycenter-review.php:419
-msgid "More than one payment was detected. Compare the transactions in AdminTool before arranging a refund."
-msgstr "Εντοπίστηκαν περισσότερες από μία πληρωμές. Συγκρίνετε τις συναλλαγές στο AdminTool πριν προχωρήσετε σε επιστροφή χρημάτων."
+msgid "More than one payment was found. Compare them in AdminTool before refunding."
+msgstr "Βρέθηκαν περισσότερες από μία πληρωμές. Συγκρίνετέ τις στο AdminTool πριν επιστρέψετε χρήματα."
 
 #: includes/class-epay-paycenter-review.php:420
-msgid "Bank confirmed payment, but the order update failed. Check the gateway log and order status."
-msgstr "Η τράπεζα επιβεβαίωσε πληρωμή, αλλά η ενημέρωση της παραγγελίας απέτυχε. Ελέγξτε το αρχείο καταγραφής της πύλης και την κατάσταση της παραγγελίας."
+msgid "The bank confirmed this payment, but the order was not updated. Check the order status and the ePay log."
+msgstr "Η τράπεζα επιβεβαίωσε την πληρωμή, αλλά η παραγγελία δεν ενημερώθηκε. Ελέγξτε την κατάσταση της παραγγελίας και το αρχείο καταγραφής ePay."
 
 #: includes/class-epay-paycenter-review.php:421
-msgid "A bank result could not be saved. Check the gateway log and AdminTool."
-msgstr "Δεν αποθηκεύτηκε το αποτέλεσμα της τράπεζας. Ελέγξτε το αρχείο καταγραφής της πύλης και το AdminTool."
+msgid "The bank's result could not be saved. Check AdminTool and the ePay log."
+msgstr "Το αποτέλεσμα της τράπεζας δεν αποθηκεύτηκε. Ελέγξτε το AdminTool και το αρχείο καταγραφής ePay."
 
 #: includes/class-epay-paycenter-review.php:422
-msgid "The bank check could not finish. Check the gateway log and AdminTool."
-msgstr "Ο τραπεζικός έλεγχος δεν ολοκληρώθηκε. Ελέγξτε το αρχείο καταγραφής της πύλης και το AdminTool."
+msgid "The bank check did not finish. Check AdminTool and the ePay log."
+msgstr "Ο έλεγχος στην τράπεζα δεν ολοκληρώθηκε. Ελέγξτε το AdminTool και το αρχείο καταγραφής ePay."
 
 #: includes/class-epay-paycenter-review.php:434
-msgid "Review this payment in AdminTool."
+msgid "Check this payment in AdminTool."
 msgstr "Ελέγξτε αυτή την πληρωμή στο AdminTool."
 
 #: includes/class-epay-paycenter-review.php:439
-msgid "Mark reviewed"
-msgstr "Ολοκλήρωση ελέγχου"
+msgid "Mark as checked"
+msgstr "Σήμανση ως ελεγμένη"
 
 #: includes/class-epay-paycenter-review.php:441
-msgid "Reviewed (UTC):"
+msgid "Checked (UTC):"
 msgstr "Ελέγχθηκε (UTC):"
 
 #: templates/redirect-form.php:16
@@ -1086,59 +1066,59 @@ msgstr "Συνέχεια στην πληρωμή"
 msgid "Cancel and return to checkout"
 msgstr "Ακύρωση και επιστροφή στο ταμείο"
 
-msgid "This case is no longer available. Refresh the list."
-msgstr "Αυτή η περίπτωση δεν είναι πλέον διαθέσιμη. Ανανεώστε τη λίστα."
+msgid "This payment is no longer in the list. Refresh the page."
+msgstr "Αυτή η πληρωμή δεν είναι πλέον στη λίστα. Ανανεώστε τη σελίδα."
 
-msgid "Review this case individually."
-msgstr "Ελέγξτε αυτή την περίπτωση μεμονωμένα."
+msgid "This payment must be marked on its own."
+msgstr "Αυτή η πληρωμή πρέπει να σημειωθεί μόνη της."
 
-msgid "ePay reviews"
+msgid "ePay checks"
 msgstr "Έλεγχοι ePay"
 
-msgid "All unreviewed"
-msgstr "Όλοι οι εκκρεμείς έλεγχοι"
+msgid "All to check"
+msgstr "Όλες προς έλεγχο"
 
 msgid "Saving…"
 msgstr "Αποθήκευση…"
 
-msgid "Review saved."
-msgstr "Ο έλεγχος αποθηκεύτηκε."
+msgid "Saved."
+msgstr "Αποθηκεύτηκε."
 
-msgid "Some reviews were not saved. Check the remaining rows and try again."
-msgstr "Ορισμένοι έλεγχοι δεν αποθηκεύτηκαν. Ελέγξτε τις γραμμές που παραμένουν και δοκιμάστε ξανά."
+msgid "Some payments were not saved. Look at the ones still in the list and try again."
+msgstr "Ορισμένες πληρωμές δεν αποθηκεύτηκαν. Δείτε όσες παραμένουν στη λίστα και δοκιμάστε ξανά."
 
-msgid "Select unconfirmed or historical cases to review."
-msgstr "Επιλέξτε ανεπιβεβαίωτες προσπάθειες ή παλαιότερους ελέγχους."
+msgid "Select payments marked No result from the bank or Historical checks."
+msgstr "Επιλέξτε πληρωμές από τις κατηγορίες «Χωρίς αποτέλεσμα από την τράπεζα» ή «Παλαιότεροι έλεγχοι»."
 
 msgid "Reference copied."
 msgstr "Ο κωδικός αναφοράς αντιγράφηκε."
 
-msgid "Could not copy. Select and copy the reference manually."
-msgstr "Η αντιγραφή απέτυχε. Επιλέξτε και αντιγράψτε τον κωδικό αναφοράς χειροκίνητα."
+msgid "Could not copy. Select the reference and copy it yourself."
+msgstr "Η αντιγραφή απέτυχε. Επιλέξτε τον κωδικό και αντιγράψτε τον μόνοι σας."
 
-msgid "Review counts are unavailable. Refresh the page."
-msgstr "Το πλήθος των ελέγχων δεν είναι διαθέσιμο. Ανανεώστε τη σελίδα."
+msgid "The number of payments could not be loaded. Refresh the page."
+msgstr "Ο αριθμός των πληρωμών δεν φορτώθηκε. Ανανεώστε τη σελίδα."
 
 msgid "unavailable"
 msgstr "μη διαθέσιμο"
 
-msgid "Payment review status"
-msgstr "Κατάσταση ελέγχων πληρωμών"
+msgid "ePay payment checks"
+msgstr "Έλεγχοι πληρωμών ePay"
 
-msgid "Open ePay reviews"
+msgid "Open ePay checks"
 msgstr "Άνοιγμα ελέγχων ePay"
 
-msgid "Recovery status"
-msgstr "Κατάσταση ανάκτησης"
+msgid "Automatic check status"
+msgstr "Κατάσταση αυτόματων ελέγχων"
 
-msgid "Compare the evidence in AdminTool before marking a case reviewed. Reviewing does not change payments or orders."
-msgstr "Ελέγξτε τα στοιχεία στο AdminTool πριν ολοκληρώσετε τον έλεγχο. Η ολοκλήρωση ελέγχου δεν αλλάζει πληρωμές ή παραγγελίες."
+msgid "Check each payment in AdminTool before you mark it as checked. This does not change the payment or the order."
+msgstr "Ελέγξτε κάθε πληρωμή στο AdminTool πριν τη σημειώσετε ως ελεγμένη. Η πληρωμή και η παραγγελία δεν αλλάζουν."
 
 msgid "Order number or ePay reference"
 msgstr "Αριθμός παραγγελίας ή κωδικός αναφοράς ePay"
 
-msgid "Search cases"
-msgstr "Αναζήτηση ελέγχων"
+msgid "Search payments"
+msgstr "Αναζήτηση πληρωμών"
 
 msgid "Bulk actions"
 msgstr "Μαζικές ενέργειες"
@@ -1146,32 +1126,32 @@ msgstr "Μαζικές ενέργειες"
 msgid "Apply"
 msgstr "Εφαρμογή"
 
-msgid "Bulk review is available only for unconfirmed and historical cases."
-msgstr "Η μαζική ολοκλήρωση ελέγχου είναι διαθέσιμη μόνο για ανεπιβεβαίωτες προσπάθειες και παλαιότερους ελέγχους."
+msgid "You can mark several at once only under No result from the bank and Historical checks."
+msgstr "Μπορείτε να σημειώσετε πολλές μαζί μόνο στις κατηγορίες «Χωρίς αποτέλεσμα από την τράπεζα» και «Παλαιότεροι έλεγχοι»."
 
-msgid "Payment review cases"
-msgstr "Περιπτώσεις ελέγχου πληρωμών"
+msgid "List of payments"
+msgstr "Λίστα πληρωμών"
 
-msgid "Select eligible cases on this page"
-msgstr "Επιλογή επιλέξιμων περιπτώσεων σε αυτή τη σελίδα"
+msgid "Select all allowed on this page"
+msgstr "Επιλογή όλων όσων επιτρέπεται σε αυτή τη σελίδα"
 
 msgid "Order / reference"
 msgstr "Παραγγελία / κωδικός αναφοράς"
 
-msgid "Reason for review"
-msgstr "Λόγος ελέγχου"
+msgid "What happened"
+msgstr "Τι συνέβη"
 
-msgid "Review"
-msgstr "Έλεγχος"
+msgid "Action"
+msgstr "Ενέργεια"
 
-msgid "No cases on this page."
-msgstr "Δεν υπάρχουν περιπτώσεις σε αυτή τη σελίδα."
+msgid "No payments on this page."
+msgstr "Δεν υπάρχουν πληρωμές σε αυτή τη σελίδα."
 
 msgid "Refresh list"
 msgstr "Ανανέωση λίστας"
 
-msgid "cases"
-msgstr "περιπτώσεις"
+msgid "payments"
+msgstr "πληρωμές"
 
 msgid "Previous page"
 msgstr "Προηγούμενη σελίδα"
@@ -1194,14 +1174,14 @@ msgstr "Ο κωδικός αναφοράς δεν είναι διαθέσιμο�
 msgid "Copy reference"
 msgstr "Αντιγραφή κωδικού"
 
-msgid "Invalid review selection."
-msgstr "Μη έγκυρη επιλογή ελέγχων."
+msgid "This selection is not valid."
+msgstr "Η επιλογή δεν είναι έγκυρη."
 
 msgid "ePay payment"
 msgstr "Πληρωμή ePay"
 
-msgid "No ePay attempts recorded for this order."
-msgstr "Δεν έχουν καταγραφεί προσπάθειες ePay για αυτή την παραγγελία."
+msgid "This order has no ePay payment attempts."
+msgstr "Αυτή η παραγγελία δεν έχει προσπάθειες πληρωμής ePay."
 
 msgid "Earlier attempts"
 msgstr "Προηγούμενες προσπάθειες"
@@ -1209,8 +1189,8 @@ msgstr "Προηγούμενες προσπάθειες"
 msgid "Not recorded"
 msgstr "Δεν έχει καταγραφεί"
 
-msgid "Attempt amount"
-msgstr "Ποσό προσπάθειας"
+msgid "Amount"
+msgstr "Ποσό"
 
 msgid "Payment method"
 msgstr "Μέθοδος πληρωμής"
@@ -1221,17 +1201,17 @@ msgstr "Κάρτα"
 msgid "View transaction"
 msgstr "Προβολή συναλλαγής"
 
-msgid "Payment reviews"
-msgstr "Έλεγχοι πληρωμών"
+msgid "Payment check"
+msgstr "Έλεγχος πληρωμής"
 
-msgid "Awaiting bank result"
-msgstr "Αναμονή αποτελέσματος τράπεζας"
+msgid "Waiting for the bank"
+msgstr "Αναμονή απάντησης από την τράπεζα"
 
-msgid "Check problem"
-msgstr "Πρόβλημα ελέγχου"
+msgid "The check did not work"
+msgstr "Ο έλεγχος δεν πέτυχε"
 
-msgid "Review category"
-msgstr "Κατηγορία ελέγχου"
+msgid "Show"
+msgstr "Εμφάνιση"
 
 msgid "We have not received confirmation of your payment, and your order is not complete. If you see a charge, contact us before paying again."
 msgstr "Δεν έχουμε λάβει επιβεβαίωση της πληρωμής σας και η παραγγελία δεν έχει ολοκληρωθεί. Αν βλέπετε χρέωση, επικοινωνήστε μαζί μας πριν πληρώσετε ξανά."
@@ -1244,11 +1224,11 @@ msgstr "%1$d, τελευταίος στις %2$s"
 msgid "Sent to ePay"
 msgstr "Αποστολή στην ePay"
 
-msgid "Verified ePay result"
-msgstr "Επαληθευμένο αποτέλεσμα ePay"
+msgid "Confirmed ePay result"
+msgstr "Επιβεβαιωμένο αποτέλεσμα ePay"
 
-msgid "Unverified ePay message"
-msgstr "Μη επαληθευμένο μήνυμα ePay"
+msgid "Unconfirmed ePay message"
+msgstr "Μη επιβεβαιωμένο μήνυμα ePay"
 
 msgid "Automatic checks"
 msgstr "Αυτόματοι έλεγχοι"
@@ -1256,11 +1236,11 @@ msgstr "Αυτόματοι έλεγχοι"
 msgid "Payment confirmed"
 msgstr "Η πληρωμή επιβεβαιώθηκε"
 
-msgid "Payment confirmed, needs review"
-msgstr "Η πληρωμή επιβεβαιώθηκε, χρειάζεται έλεγχος"
+msgid "Payment confirmed, but needs checking"
+msgstr "Η πληρωμή επιβεβαιώθηκε, αλλά χρειάζεται έλεγχο"
 
-msgid "Recorded paid reference for this order."
-msgstr "Καταγεγραμμένος κωδικός αναφοράς πληρωμής για αυτή την παραγγελία."
+msgid "This is the payment recorded for this order."
+msgstr "Αυτή είναι η πληρωμή που έχει καταγραφεί για την παραγγελία."
 
 msgid "ePay confirmed this payment."
 msgstr "Η ePay επιβεβαίωσε αυτή την πληρωμή."
@@ -1268,14 +1248,14 @@ msgstr "Η ePay επιβεβαίωσε αυτή την πληρωμή."
 msgid "Payment declined"
 msgstr "Η πληρωμή απορρίφθηκε"
 
-msgid "ePay confirmed that this attempt was declined."
-msgstr "Η ePay επιβεβαίωσε ότι αυτή η προσπάθεια απορρίφθηκε."
+msgid "ePay confirmed that this payment was declined."
+msgstr "Η ePay επιβεβαίωσε ότι αυτή η πληρωμή απορρίφθηκε."
 
 msgid "Check AdminTool before treating the order as paid or unpaid."
 msgstr "Ελέγξτε το AdminTool πριν θεωρήσετε την παραγγελία πληρωμένη ή απλήρωτη."
 
-msgid "The last automatic check did not return a usable result."
-msgstr "Ο τελευταίος αυτόματος έλεγχος δεν επέστρεψε αξιοποιήσιμο αποτέλεσμα."
+msgid "The last automatic check did not get a clear answer."
+msgstr "Ο τελευταίος αυτόματος έλεγχος δεν πήρε σαφή απάντηση."
 
 msgid "Payment not confirmed: failure reported"
 msgstr "Μη επιβεβαιωμένη πληρωμή: αναφέρθηκε αποτυχία"
@@ -1283,10 +1263,10 @@ msgstr "Μη επιβεβαιωμένη πληρωμή: αναφέρθηκε α�
 msgid "Payment not confirmed"
 msgstr "Μη επιβεβαιωμένη πληρωμή"
 
-msgid "Automatic checks ended without a final result."
-msgstr "Οι αυτόματοι έλεγχοι ολοκληρώθηκαν χωρίς τελικό αποτέλεσμα."
+msgid "Automatic checks have ended without a final result."
+msgstr "Οι αυτόματοι έλεγχοι τελείωσαν χωρίς τελικό αποτέλεσμα."
 
-msgid "No automatic check is scheduled."
+msgid "No automatic check is planned."
 msgstr "Δεν έχει προγραμματιστεί αυτόματος έλεγχος."
 
 #. translators: %s: start date in AdminTool's day/month/year format.
@@ -1300,31 +1280,37 @@ msgstr "Συνδεθείτε στο AdminTool και αναζητήστε τον
 msgid "Failed 3D Secure checks are listed under error management (Διαχείριση Σφαλμάτων)."
 msgstr "Οι αποτυχημένοι έλεγχοι 3D Secure εμφανίζονται στη Διαχείριση Σφαλμάτων."
 
-msgid "Mark reviewed after checking. This only removes the case from ePay reviews; it does not change the payment or order."
-msgstr "Σημειώστε το ως ελεγμένο μετά τον έλεγχο. Αφαιρείται μόνο από τους ελέγχους ePay, χωρίς αλλαγή στην πληρωμή ή στην παραγγελία."
+msgid "After checking this payment, click Mark as checked. This removes it from the ePay checks list. It does not change the payment or the order."
+msgstr "Αφού ελέγξετε την πληρωμή, πατήστε «Σήμανση ως ελεγμένη». Έτσι φεύγει από τη λίστα ελέγχων ePay. Η πληρωμή και η παραγγελία δεν αλλάζουν."
 
 msgid "Payment confirmed, order not updated"
 msgstr "Η πληρωμή επιβεβαιώθηκε, η παραγγελία δεν ενημερώθηκε"
 
-msgid "ePay confirmed this payment, but the order update failed. Check the gateway log and order status."
-msgstr "Η ePay επιβεβαίωσε την πληρωμή, αλλά η ενημέρωση της παραγγελίας απέτυχε. Ελέγξτε το αρχείο καταγραφής και την κατάσταση της παραγγελίας."
+msgid "ePay confirmed this payment, but the order was not updated. Check the order status and the ePay log."
+msgstr "Η ePay επιβεβαίωσε την πληρωμή, αλλά η παραγγελία δεν ενημερώθηκε. Ελέγξτε την κατάσταση της παραγγελίας και το αρχείο καταγραφής ePay."
 
 msgid "Order marked as paid"
 msgstr "Η παραγγελία έχει σημειωθεί ως πληρωμένη"
 
-msgid "No confirmed ePay payment is stored for this attempt."
-msgstr "Δεν υπάρχει αποθηκευμένη επιβεβαίωση πληρωμής από την ePay για αυτή την προσπάθεια."
+msgid "The shop has no confirmation from ePay for this attempt."
+msgstr "Το κατάστημα δεν έχει επιβεβαίωση από την ePay για αυτή την προσπάθεια."
 
-msgid "Payment not confirmed: unverified message received"
-msgstr "Μη επιβεβαιωμένη πληρωμή: ελήφθη μη επαληθευμένο μήνυμα"
+msgid "Payment not confirmed: message could not be verified"
+msgstr "Μη επιβεβαιωμένη πληρωμή: το μήνυμα δεν επαληθεύτηκε"
 
-msgid "The customer came back with a message that ePay did not sign, so it is not proof."
-msgstr "Κατά την επιστροφή του πελάτη λήφθηκε μήνυμα χωρίς υπογραφή της ePay, οπότε δεν αποτελεί απόδειξη."
+msgid "The customer came back with a message, but we cannot be sure it is from ePay. It does not prove what happened."
+msgstr "Ο πελάτης επέστρεψε με ένα μήνυμα, αλλά δεν είναι βέβαιο ότι προέρχεται από την ePay. Δεν αποδεικνύει τι συνέβη."
 
-msgid "ePay has not returned a final result. Automatic checks are continuing."
-msgstr "Η ePay δεν έχει επιστρέψει τελικό αποτέλεσμα. Οι αυτόματοι έλεγχοι συνεχίζονται."
+msgid "ePay has not given a final result yet. Automatic checks are continuing."
+msgstr "Η ePay δεν έχει δώσει ακόμη τελικό αποτέλεσμα. Οι αυτόματοι έλεγχοι συνεχίζονται."
 
 #. translators: %s: local date and time.
 #, php-format
 msgid "next on %s"
 msgstr "επόμενος στις %s"
+
+msgid "Staff marked this payment as checked. The result is not saved here. If you are not sure, look in AdminTool before you change the order."
+msgstr "Το προσωπικό σημείωσε αυτή την πληρωμή ως ελεγμένη. Το αποτέλεσμα δεν αποθηκεύεται εδώ. Αν δεν είστε σίγουροι, δείτε το AdminTool πριν αλλάξετε την παραγγελία."
+
+msgid "Done. There is nothing left to check on this order."
+msgstr "Έτοιμο. Δεν υπάρχει κάτι άλλο προς έλεγχο σε αυτή την παραγγελία."

@@ -452,14 +452,14 @@ class Epay_Paycenter_Handler {
 		if ( $is_iris ) {
 			$note = sprintf(
 				/* translators: 1: approval code, 2: support reference id. */
-				__( 'Paycenter IRIS payment approved. Approval code: %1$s, Support Reference ID: %2$s.', 'resilient-gateway-for-epay-paycenter' ),
+				__( 'ePay approved this IRIS payment. Approval code: %1$s, Support Reference ID: %2$s.', 'resilient-gateway-for-epay-paycenter' ),
 				'' !== $params['ApprovalCode'] ? $params['ApprovalCode'] : '-',
 				'' !== $params['SupportReferenceID'] ? $params['SupportReferenceID'] : '-'
 			);
 		} else {
 			$note = sprintf(
 				/* translators: 1: approval code, 2: package no, 3: support reference */
-				__( 'Paycenter card payment approved. Approval code: %1$s, Package: %2$s, Support Reference ID: %3$s.', 'resilient-gateway-for-epay-paycenter' ),
+				__( 'ePay approved this card payment. Approval code: %1$s, Package: %2$s, Support Reference ID: %3$s.', 'resilient-gateway-for-epay-paycenter' ),
 				'' !== $params['ApprovalCode'] ? $params['ApprovalCode'] : '-',
 				'' !== $params['PackageNo'] ? $params['PackageNo'] : '-',
 				'' !== $params['SupportReferenceID'] ? $params['SupportReferenceID'] : '-'
@@ -632,8 +632,8 @@ class Epay_Paycenter_Handler {
 		$is_recharge = ( '1048' === (string) $params['ResultCode'] );
 
 		$label = $is_recharge
-			? __( 'Paycenter §7 Test Case 3: Recharge attempt on an already-paid order (ResultCode 1048). Order status unchanged.', 'resilient-gateway-for-epay-paycenter' )
-			: __( 'Paycenter: non-success callback received for an already-paid order. Order status unchanged.', 'resilient-gateway-for-epay-paycenter' );
+			? __( 'The customer tried to pay again for an order that is already paid (code 1048). The order has not changed.', 'resilient-gateway-for-epay-paycenter' )
+			: __( 'ePay reported an unsuccessful payment for an order that is already paid. The order has not changed.', 'resilient-gateway-for-epay-paycenter' );
 
 		$order->add_order_note(
 			sprintf(
@@ -729,7 +729,7 @@ class Epay_Paycenter_Handler {
 		);
 
 		if ( ! $order->has_status( array( 'cancelled', 'failed', 'processing', 'completed' ) ) ) {
-			$order->update_status( 'cancelled', __( 'Customer cancelled the Paycenter payment.', 'resilient-gateway-for-epay-paycenter' ) );
+			$order->update_status( 'cancelled', __( 'The customer cancelled the payment on the ePay page.', 'resilient-gateway-for-epay-paycenter' ) );
 			$order->save();
 		}
 		Epay_Paycenter_Diagnostics::record( 'customer_cancelled', $order_id, $cancelled_reference, array( 'order_status' => $order->get_status() ) );
@@ -1140,7 +1140,7 @@ class Epay_Paycenter_Handler {
 		// Section 5 groups the 500–599 result codes as processing communication failures.
 		if ( preg_match( '/^5\d{2}$/', (string) $result_code ) ) {
 			return array(
-				'label'   => __( 'Paycenter §5: Communication problem with the transaction processing system.', 'resilient-gateway-for-epay-paycenter' ),
+				'label'   => __( 'ePay could not reach the payment processing system.', 'resilient-gateway-for-epay-paycenter' ),
 				'message' => __( 'A temporary technical issue prevented the payment. Please try again in a few minutes.', 'resilient-gateway-for-epay-paycenter' ),
 			);
 		}
@@ -1148,7 +1148,7 @@ class Epay_Paycenter_Handler {
 		switch ( (string) $result_code ) {
 			case '981':
 				return array(
-					'label'   => __( 'Paycenter §5: Incorrect card details or unsupported card.', 'resilient-gateway-for-epay-paycenter' ),
+					'label'   => __( 'The card details were wrong, or the card is not supported.', 'resilient-gateway-for-epay-paycenter' ),
 					'message' => __( 'We could not validate your card details. Please check the card number, expiry date, and CVV, or try a different card.', 'resilient-gateway-for-epay-paycenter' ),
 				);
 
@@ -1160,7 +1160,7 @@ class Epay_Paycenter_Handler {
 			// embed verbatim in the operator-facing label.
 			case '1045':
 				return array(
-					'label'   => __( 'Paycenter §5: Stalled transaction - please verify the transaction status in the epay eCommerce AdminTool before retrying.', 'resilient-gateway-for-epay-paycenter' ),
+					'label'   => __( 'This payment is stuck. Check its status in AdminTool before trying again.', 'resilient-gateway-for-epay-paycenter' ),
 					'message' => __( 'A previous payment attempt for this order is still being processed. Please wait a few seconds and try again.', 'resilient-gateway-for-epay-paycenter' ),
 				);
 
@@ -1173,7 +1173,7 @@ class Epay_Paycenter_Handler {
 			// in handle_response() short-circuits paid orders).
 			case '1048':
 				return array(
-					'label'   => __( 'Paycenter §5: Recharge attempt (MerchantReference reused).', 'resilient-gateway-for-epay-paycenter' ),
+					'label'   => __( 'This payment reference has already been used.', 'resilient-gateway-for-epay-paycenter' ),
 					'message' => __( 'The payment could not be processed because this payment reference has already been used. Please refresh the page and start a new payment. If you have already paid for this order, please contact us before paying again.', 'resilient-gateway-for-epay-paycenter' ),
 				);
 
@@ -1181,7 +1181,7 @@ class Epay_Paycenter_Handler {
 			// transaction batch is being settled (batch closing)".
 			case '1072':
 				return array(
-					'label'   => __( 'Paycenter §5: Batch closing.', 'resilient-gateway-for-epay-paycenter' ),
+					'label'   => __( 'ePay was closing its daily transactions. The customer can try again in a few minutes.', 'resilient-gateway-for-epay-paycenter' ),
 					'message' => __( 'The payment provider is finalising today\'s transactions. Please try again in a few minutes.', 'resilient-gateway-for-epay-paycenter' ),
 				);
 
@@ -1189,7 +1189,7 @@ class Epay_Paycenter_Handler {
 			// technical problem".
 			case '1':
 				return array(
-					'label'   => __( 'Paycenter §5: Temporary technical problem.', 'resilient-gateway-for-epay-paycenter' ),
+					'label'   => __( 'ePay had a temporary technical problem.', 'resilient-gateway-for-epay-paycenter' ),
 					'message' => __( 'A temporary issue prevented the payment. Please try again in a few minutes.', 'resilient-gateway-for-epay-paycenter' ),
 				);
 
@@ -1199,7 +1199,7 @@ class Epay_Paycenter_Handler {
 			// of what the bank returned in ResultDescription.
 			case '7001':
 				return array(
-					'label'   => __( 'Paycenter §9: Anti-fraud review - detail withheld from customer by spec.', 'resilient-gateway-for-epay-paycenter' ),
+					'label'   => __( 'ePay\'s fraud check stopped this payment. The customer was not told why, as ePay requires.', 'resilient-gateway-for-epay-paycenter' ),
 					'message' => __( 'Payment could not be authorised. Please try a different payment method.', 'resilient-gateway-for-epay-paycenter' ),
 				);
 
@@ -1211,7 +1211,7 @@ class Epay_Paycenter_Handler {
 			// during bank-side certification).
 			default:
 				return array(
-					'label'   => __( 'Paycenter §5: Unclassified failure.', 'resilient-gateway-for-epay-paycenter' ),
+					'label'   => __( 'The payment failed for an unknown reason.', 'resilient-gateway-for-epay-paycenter' ),
 					'message' => __( 'Payment could not be completed. Please try again or use a different payment method.', 'resilient-gateway-for-epay-paycenter' ),
 				);
 		}
@@ -1247,11 +1247,11 @@ class Epay_Paycenter_Handler {
 		$is_pending = '09' === $response_code || 'Pending' === $params['StatusFlag'];
 
 		if ( $is_pending ) {
-			$scenario_label = __( 'Paycenter payment is not yet confirmed. Order placed on hold; check the bank result before cancelling or refunding.', 'resilient-gateway-for-epay-paycenter' );
+			$scenario_label = __( 'ePay has not confirmed this payment yet, so the order is on hold. Check the bank result before cancelling or refunding.', 'resilient-gateway-for-epay-paycenter' );
 		} elseif ( $is_iris ) {
-			$scenario_label = __( 'Paycenter §5: IRIS payment decline.', 'resilient-gateway-for-epay-paycenter' );
+			$scenario_label = __( 'The IRIS payment was declined.', 'resilient-gateway-for-epay-paycenter' );
 		} else {
-			$scenario_label = __( 'Paycenter §5: Issuer decline.', 'resilient-gateway-for-epay-paycenter' );
+			$scenario_label = __( 'The card\'s bank declined the payment.', 'resilient-gateway-for-epay-paycenter' );
 		}
 
 		$status      = $is_pending ? 'on-hold' : 'failed';

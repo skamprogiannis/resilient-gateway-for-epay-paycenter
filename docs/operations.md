@@ -16,7 +16,7 @@ agreement supplied by Euronet Merchant Services.
    from the current site instead of typing them from this example.
 5. Confirm the server's outbound IP with the hosting provider. The website's
    inbound address can differ behind NAT, a proxy, or a load balancer.
-6. Run **Test callback URL** and complete the provider's required test cases
+6. Run **Run the test** under **Test for blocked results** and complete the provider's required test cases
    before enabling the Live environment.
 
 The callback diagnostic sends a synthetic declined-shaped POST from WordPress
@@ -35,13 +35,13 @@ Automatic recovery is off by default.
 
 1. In the ePay AdminTool, choose an existing transaction that is final and
    successful.
-2. In **Missing-response recovery**, enter the corresponding WooCommerce order
-   ID and select **Verify follow-up channel**.
+2. In **Missing payment results**, enter the corresponding WooCommerce order
+   ID and select **Test payment checks**.
 3. The read-only test checks `eCommerce` and `3DSecure` using AcquirerID
    `GR014`. It reads the bank result and does not modify the order.
 4. Confirm that the card shows a verified channel, response code, and
    transaction time.
-5. Enable automatic recovery and save the gateway settings.
+5. Turn on **Automatic payment checks** and save the gateway settings.
 
 Verification alone does not enable order changes. Changing the environment or
 merchant credentials invalidates the verification; repeat the test before
@@ -107,11 +107,11 @@ reference agree.
 Reviews appear only on classic/HPOS order lists, order details, and this
 gateway's settings page:
 
-- **Payment discrepancies:** the bank confirmed payment but fulfilment or
+- **Paid, but needs attention:** the bank confirmed payment but fulfilment or
   accounting needs review, including payments for deleted orders. Expanded.
-- **Check problems:** a technical failure needs the site administrator's
+- **Technical problems:** a technical failure needs the site administrator's
   attention. Expanded; it is not itself proof of payment or failure.
-- **Unconfirmed attempts:** automatic checks ended without a final result.
+- **No result from the bank:** automatic checks ended without a final result.
   Collapsed; check each MerchantReference in AdminTool before acknowledging it.
 - **Historical checks:** unresolved attempts first checked after the applicable
   recovery window. Existing classifications are retained. Normally
@@ -123,10 +123,10 @@ customer charge report, conflicts with that result.
 
 The summary counts queued payment attempts awaiting a bank result and
 unreviewed cases, not distinct orders. One order can have several of either.
-**No unreviewed payment exceptions** means only that the stored review queue is
+**No payments need checking** means only that the stored review queue is
 empty; checks may still be pending, disabled, delayed, or unavailable.
 
-**Last recovery run** records a completed worker batch, including empty
+**Last automatic check** records a completed worker batch, including empty
 batches. It does not prove successful bank contact or final payment. Channel
 verification and viewing the panel do not update it. The history is tied to
 the current credentials/environment, so upgrading or changing credentials
@@ -137,8 +137,8 @@ scheduled worker. For either warning, inspect WordPress scheduled tasks and
 the `epay-paycenter` log. A database-read failure displays unavailable status,
 not a zero count.
 
-After checking a case, select **Mark reviewed**. This records the reviewer and
-UTC time without changing the order or deleting bank evidence. Reviewed cases
+After checking a case, select **Mark as checked**. This records the reviewer and
+UTC time without changing the order or deleting bank evidence. Already checked
 remain available in gateway settings. Changing an order to Processing alone
 does not establish that its bank checks were resolved.
 

@@ -194,7 +194,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			'mode'                        => array(
 				'title'       => __( 'Environment', 'resilient-gateway-for-epay-paycenter' ),
 				'type'        => 'select',
-				'description' => __( 'Use the test environment when validating test transactions. Credentials for test and live accounts are different and provided by Euronet Merchant Services.', 'resilient-gateway-for-epay-paycenter' ),
+				'description' => __( 'Use the test account only for test payments. Test and live accounts have different login details, both from Euronet Merchant Services.', 'resilient-gateway-for-epay-paycenter' ),
 				'default'     => 'test',
 				'options'     => array(
 					'test' => __( 'Test account', 'resilient-gateway-for-epay-paycenter' ),
@@ -229,7 +229,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			'password'                    => array(
 				'title'       => __( 'Password', 'resilient-gateway-for-epay-paycenter' ),
 				'type'        => 'password',
-				'description' => __( 'Password for the Ticketing Web Service, as issued by Euronet Merchant Services. Only its MD5 digest is stored — the specification requires the digest to be what is transmitted, so the plain password is never written to the database. The field therefore always displays empty: leave it blank to keep the current credential, or type a new password to replace it.', 'resilient-gateway-for-epay-paycenter' ),
+				'description' => __( 'Password from Euronet Merchant Services. For security, it is never shown here. Leave this empty to keep the saved password, or type a new one to replace it.', 'resilient-gateway-for-epay-paycenter' ),
 				'desc_tip'    => true,
 				'placeholder' => __( 'Leave blank to keep the saved password', 'resilient-gateway-for-epay-paycenter' ),
 			),
@@ -247,7 +247,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			'installments'                => array(
 				'title'       => __( 'Installments support', 'resilient-gateway-for-epay-paycenter' ),
 				'type'        => 'checkbox',
-				'label'       => __( 'Offer installments when allowed by the merchant agreement.', 'resilient-gateway-for-epay-paycenter' ),
+				'label'       => __( 'Let customers pay in installments, if your agreement with the bank allows it.', 'resilient-gateway-for-epay-paycenter' ),
 				'default'     => 'no',
 				'description' => __( 'Requires activation by Euronet Merchant Services. Installments are not supported for IRIS payments.', 'resilient-gateway-for-epay-paycenter' ),
 			),
@@ -272,21 +272,21 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 				'description'       => __( 'Orders below this amount will not offer installments.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'installments_tiers'          => array(
-				'title'       => __( 'Tiered max installments by amount (interest-free)', 'resilient-gateway-for-epay-paycenter' ),
+				'title'       => __( 'Installments by order amount', 'resilient-gateway-for-epay-paycenter' ),
 				'type'        => 'textarea',
 				'default'     => '',
 				'placeholder' => '50:3, 100:6, 200:12',
-				'description' => __( 'Optional tiered configuration. Format: "amount:max,amount:max,...". Example: "50:3, 100:6, 200:12" means orders >= 50 offer up to 3 installments, >= 100 up to 6, >= 200 up to 12. Per Piraeus Bank policy these installments are always interest-free for the customer (the merchant absorbs the bank commission). When this field is filled, it overrides the flat Maximum installments value above. Empty = use the flat maximum.', 'resilient-gateway-for-epay-paycenter' ),
+				'description' => __( 'Optional. Allow more installments for larger orders, written as amount:installments. Example: "50:3, 100:6, 200:12" allows up to 3 installments from 50, 6 from 100 and 12 from 200. Customers pay no interest; the shop pays the bank commission. If you fill this in, it replaces the Maximum installments setting above.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'follow_up_enabled'           => array(
-				'title'       => __( 'Automatic payment recovery', 'resilient-gateway-for-epay-paycenter' ),
+				'title'       => __( 'Automatic payment checks', 'resilient-gateway-for-epay-paycenter' ),
 				'type'        => 'checkbox',
-				'label'       => __( 'Use ePay FOLLOW_UP to reconcile missing callbacks', 'resilient-gateway-for-epay-paycenter' ),
+				'label'       => __( 'Ask ePay for the result when it does not reach the shop', 'resilient-gateway-for-epay-paycenter' ),
 				'default'     => 'no',
-				'description' => __( 'Verify the channel above, then enable recovery and save. Only an exact approved bank response can mark an order paid.', 'resilient-gateway-for-epay-paycenter' ),
+				'description' => __( 'Run the test above first, then turn this on and save. An order is marked as paid only when the bank confirms the payment.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'follow_up_window_hours'      => array(
-				'title'             => __( 'Recheck payments for (hours)', 'resilient-gateway-for-epay-paycenter' ),
+				'title'             => __( 'Keep checking payments for (hours)', 'resilient-gateway-for-epay-paycenter' ),
 				'type'              => 'number',
 				'default'           => '48',
 				'custom_attributes' => array(
@@ -294,7 +294,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 					'max'  => '168',
 					'step' => '1',
 				),
-				'description'       => __( '1–168 hours from each payment attempt (default: 48). Applies to new and ongoing checks, not expired or reviewed cases. Technical failures may receive up to two extra hourly retries; WordPress scheduling can delay checks. Stock reservation is separate.', 'resilient-gateway-for-epay-paycenter' ),
+				'description'       => __( 'How long to check each payment attempt: 1 to 168 hours (default 48). Checks that have already ended do not restart. After a technical problem, there may be up to two extra checks. This does not change how long stock is reserved.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'follow_up_hold_minutes'      => array(
 				'title'             => __( 'ePay stock reservation', 'resilient-gateway-for-epay-paycenter' ),
@@ -305,12 +305,12 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 					'max'  => 1440,
 					'step' => 1,
 				),
-				'description'       => __( 'Minutes to reserve stock for unpaid ePay orders (default: 240 / four hours). Changing the recheck duration does not extend stock reservation.', 'resilient-gateway-for-epay-paycenter' ),
+				'description'       => __( 'How many minutes to hold stock for an unpaid ePay order (default 240, which is four hours). This is separate from how long payments are checked.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'debug'                       => array(
 				'title'   => __( 'Logging', 'resilient-gateway-for-epay-paycenter' ),
 				'type'    => 'checkbox',
-				'label'   => __( 'Enable debug logging to WooCommerce → Status → Logs (source: epay-paycenter). Credentials are never logged.', 'resilient-gateway-for-epay-paycenter' ),
+				'label'   => __( 'Save detailed ePay logs in WooCommerce → Status → Logs (source: epay-paycenter). Login details are never saved.', 'resilient-gateway-for-epay-paycenter' ),
 				'default' => 'no',
 			),
 		);
@@ -490,9 +490,9 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 				'fields' => array( 'enabled', 'title', 'description' ),
 			),
 			'credentials'    => array(
-				'label'  => __( 'Merchant credentials', 'resilient-gateway-for-epay-paycenter' ),
+				'label'  => __( 'ePay login details', 'resilient-gateway-for-epay-paycenter' ),
 				'icon'   => 'lock',
-				'intro'  => __( 'Credentials are provided by Euronet Merchant Services. Test and live accounts use separate credential sets.', 'resilient-gateway-for-epay-paycenter' ),
+				'intro'  => __( 'You get these from Euronet Merchant Services. Test and live accounts have different ones.', 'resilient-gateway-for-epay-paycenter' ),
 				'fields' => array( 'mode', 'acquirer_id', 'merchant_id', 'pos_id', 'username', 'password' ),
 			),
 			'payment'        => array(
@@ -503,13 +503,13 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			'installments'   => array(
 				'label'  => __( 'Installments', 'resilient-gateway-for-epay-paycenter' ),
 				'icon'   => 'chart-line',
-				'intro'  => __( 'Activation by Euronet Merchant Services is required. Installments are interest-free for the customer (the merchant absorbs the bank commission). Installments are not available for IRIS payments.', 'resilient-gateway-for-epay-paycenter' ),
+				'intro'  => __( 'Euronet Merchant Services must activate installments first. Customers pay no interest; the shop pays the bank commission. Installments do not work with IRIS.', 'resilient-gateway-for-epay-paycenter' ),
 				'fields' => array( 'installments', 'max_installments', 'min_amount_for_installments', 'installments_tiers' ),
 			),
 			'reconciliation' => array(
-				'label'  => __( 'Missing-response recovery', 'resilient-gateway-for-epay-paycenter' ),
+				'label'  => __( 'Missing payment results', 'resilient-gateway-for-epay-paycenter' ),
 				'icon'   => 'backup',
-				'intro'  => __( 'These controls recover payments that ePay later resolves through DIAS but cannot send back through the normal callback flow.', 'resilient-gateway-for-epay-paycenter' ),
+				'intro'  => __( 'Sometimes a payment succeeds but ePay\'s result does not reach the shop. These settings find those payments.', 'resilient-gateway-for-epay-paycenter' ),
 				'fields' => array( 'follow_up_enabled', 'follow_up_window_hours', 'follow_up_hold_minutes' ),
 			),
 			'advanced'       => array(
@@ -571,27 +571,27 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			'website'  => array(
 				'label' => __( 'Website URL', 'resilient-gateway-for-epay-paycenter' ),
 				'value' => $home,
-				'hint'  => __( 'Your site origin. This is the URL from which test or live transactions are initiated.', 'resilient-gateway-for-epay-paycenter' ),
+				'hint'  => __( 'Your shop\'s web address.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'referrer' => array(
 				'label' => __( 'Referrer URL', 'resilient-gateway-for-epay-paycenter' ),
 				'value' => $checkout,
-				'hint'  => __( 'Page that initiates the payment. Paycenter receives the POST from the auto-submit form rendered on the order pay page that follows checkout.', 'resilient-gateway-for-epay-paycenter' ),
+				'hint'  => __( 'The page that sends the customer to ePay.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'success'  => array(
 				'label' => __( 'Success URL', 'resilient-gateway-for-epay-paycenter' ),
 				'value' => $callback,
-				'hint'  => __( 'Paycenter posts the successful transaction response to this URL. The plugin verifies it via HMAC-SHA256 HashKey before marking the order paid.', 'resilient-gateway-for-epay-paycenter' ),
+				'hint'  => __( 'Where ePay sends the result of a successful payment. The plugin checks that it is genuine before marking the order as paid.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'failure'  => array(
 				'label' => __( 'Failure URL', 'resilient-gateway-for-epay-paycenter' ),
 				'value' => $callback,
-				'hint'  => __( 'Paycenter posts a failed-transaction response to this URL. The plugin handler uses ResultCode / StatusFlag to flag the order as failed.', 'resilient-gateway-for-epay-paycenter' ),
+				'hint'  => __( 'Where ePay sends the result of a failed payment.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'backlink' => array(
 				'label' => __( 'Backlink URL', 'resilient-gateway-for-epay-paycenter' ),
 				'value' => $callback,
-				'hint'  => __( 'URL the customer is sent to when pressing "Cancel" on the Paycenter page. The plugin appends a per-order token automatically via the ParamBackLink field at ticket creation.', 'resilient-gateway-for-epay-paycenter' ),
+				'hint'  => __( 'Where the customer returns after pressing "Cancel" on the ePay page.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 		);
 
@@ -610,17 +610,17 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 				'detected' => ( '' !== $outbound_ip ),
 				'label'    => __( 'Outbound IP (the value ePay needs)', 'resilient-gateway-for-epay-paycenter' ),
 				'value'    => ( '' !== $outbound_ip ) ? $outbound_ip : __( 'Not detected automatically', 'resilient-gateway-for-epay-paycenter' ),
-				'hint'     => __( 'The address this server uses when it calls the Paycenter ticketing service, and the one to register with Euronet Merchant Services. WordPress cannot read it, because only a request to an outside host reveals it. To find it, run  curl -4 https://api.ipify.org  on the server over SSH, or ask your hosting provider for the outbound (egress) IP. Hosts and developers can publish it here with the epay_paycenter_outbound_ip filter.', 'resilient-gateway-for-epay-paycenter' ),
+				'hint'     => __( 'The address this server uses to contact ePay. Give this one to Euronet Merchant Services. WordPress cannot detect it, so ask your hosting provider for the server\'s outbound IP. If you have SSH access, you can run  curl -4 https://api.ipify.org  on the server. Developers can show it here with the epay_paycenter_outbound_ip filter.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'ip_address'  => array(
-				'label' => __( 'Website IP (not the value for ePay)', 'resilient-gateway-for-epay-paycenter' ),
+				'label' => __( 'Website IP (do not give this to ePay)', 'resilient-gateway-for-epay-paycenter' ),
 				'value' => ( '' !== $server_addr ) ? $server_addr : __( 'Not detected', 'resilient-gateway-for-epay-paycenter' ),
-				'hint'  => __( 'The address this site is served on, as reported by WordPress. Behind a reverse proxy, load balancer, NAT or on a server with more than one IP, this is not the address that reaches Paycenter. Do not give this value to the bank unless your hosting provider has confirmed that the incoming and outgoing addresses are the same.', 'resilient-gateway-for-epay-paycenter' ),
+				'hint'  => __( 'The address visitors use to reach this site. It can differ from the one that contacts ePay. Do not give it to the bank unless your hosting provider confirms that they are the same.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 			'response'    => array(
-				'label' => __( 'Response method', 'resilient-gateway-for-epay-paycenter' ),
+				'label' => __( 'How results are sent', 'resilient-gateway-for-epay-paycenter' ),
 				'value' => __( 'POST (recommended). GET is also accepted.', 'resilient-gateway-for-epay-paycenter' ),
-				'hint'  => __( 'Method Paycenter uses to deliver the transaction response to the Success / Failure URLs. The plugin handler accepts both; POST is the recommended choice on the merchant form.', 'resilient-gateway-for-epay-paycenter' ),
+				'hint'  => __( 'How ePay sends payment results to the Success and Failure URLs. Choose POST on the bank\'s form.', 'resilient-gateway-for-epay-paycenter' ),
 			),
 		);
 
@@ -1051,7 +1051,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 		$installments = max( 1, min( $picked, $max_allowed ) );
 		$order->update_meta_data( '_epay_installments', $installments );
 
-		$order->update_status( 'pending', __( 'Awaiting Paycenter payment.', 'resilient-gateway-for-epay-paycenter' ) );
+		$order->update_status( 'pending', __( 'Waiting for the customer to pay on the ePay page.', 'resilient-gateway-for-epay-paycenter' ) );
 
 		$redirect_url = $order->get_checkout_payment_url( true );
 
@@ -1590,7 +1590,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 	private function render_ticket_error( $order, array $result ): void {
 		$note = sprintf(
 			/* translators: 1: result code, 2: description */
-			__( 'Paycenter ticketing failed. Result code: %1$s. Description: %2$s.', 'resilient-gateway-for-epay-paycenter' ),
+			__( 'The ePay payment could not be started. Code: %1$s. Reason: %2$s.', 'resilient-gateway-for-epay-paycenter' ),
 			$result['result_code'],
 			$result['description']
 		);
@@ -1620,7 +1620,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			wp_send_json_error(
 				array(
 					'code'    => 'forbidden',
-					'message' => __( 'You do not have permission to run this diagnostic.', 'resilient-gateway-for-epay-paycenter' ),
+					'message' => __( 'You do not have permission to run this test.', 'resilient-gateway-for-epay-paycenter' ),
 				),
 				403
 			);
@@ -1674,7 +1674,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			wp_send_json_error(
 				array(
 					'code'       => 'transport',
-					'message'    => __( 'The self-test POST could not be issued from this server. This usually means the WordPress host cannot reach its own public URL (DNS / loopback / TLS issue). Paycenter callbacks from the bank are a separate ingress path and may still work, but this self-test cannot validate them without loopback connectivity.', 'resilient-gateway-for-epay-paycenter' ),
+					'message'    => __( 'The test could not run because this server cannot reach its own web address. Ask your hosting provider to check DNS, TLS and loopback connections. Real ePay results may still arrive, but this test cannot confirm it.', 'resilient-gateway-for-epay-paycenter' ),
 					'detail'     => $response->get_error_message(),
 					'target_url' => $target,
 				),
@@ -1770,17 +1770,17 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			<div class="epay-card__header">
 				<span class="dashicons dashicons-bank" aria-hidden="true"></span>
 				<h3 id="epay-bankdata-title" class="epay-card__title">
-					<?php echo esc_html__( 'Bank integration data', 'resilient-gateway-for-epay-paycenter' ); ?>
+					<?php echo esc_html__( 'Details for the bank', 'resilient-gateway-for-epay-paycenter' ); ?>
 				</h3>
 				<span class="epay-card__subtitle">
-					<?php echo esc_html__( 'Values to submit to Euronet Merchant Services', 'resilient-gateway-for-epay-paycenter' ); ?>
+					<?php echo esc_html__( 'Send these to Euronet Merchant Services', 'resilient-gateway-for-epay-paycenter' ); ?>
 				</span>
 			</div>
 			<div class="epay-card__body">
 					<div class="epay-techdata">
 
 						<p class="epay-techdata__notice">
-							<?php echo esc_html__( 'Copy the following values into the technical data form provided by Euronet Merchant Services / Piraeus Bank when requesting test or live credentials. Values are generated from this WordPress installation and will change if the site URL moves.', 'resilient-gateway-for-epay-paycenter' ); ?>
+							<?php echo esc_html__( 'Copy these into the technical form from Euronet Merchant Services / Piraeus Bank when you ask for a test or live account. They change if the site\'s address changes.', 'resilient-gateway-for-epay-paycenter' ); ?>
 						</p>
 
 						<?php
@@ -1798,7 +1798,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 						<div class="epay-techdata__group epay-techdata__group--urls">
 							<div class="epay-copy epay-copy--block">
 								<textarea id="epay-td-urls" class="epay-copy__textarea" readonly rows="<?php echo (int) $url_rows; ?>"><?php echo esc_textarea( implode( "\n", $url_lines ) ); ?></textarea>
-								<button type="button" class="epay-copy__btn" data-target="epay-td-urls" aria-label="<?php echo esc_attr__( 'Copy callback URLs to clipboard', 'resilient-gateway-for-epay-paycenter' ); ?>">
+								<button type="button" class="epay-copy__btn" data-target="epay-td-urls" aria-label="<?php echo esc_attr__( 'Copy the addresses', 'resilient-gateway-for-epay-paycenter' ); ?>">
 									<span class="dashicons dashicons-admin-page" aria-hidden="true"></span>
 									<span class="epay-copy__btn-label"><?php echo esc_html__( 'Copy', 'resilient-gateway-for-epay-paycenter' ); ?></span>
 								</button>
@@ -1820,7 +1820,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 									</label>
 									<div class="epay-copy">
 										<input id="epay-td-outip" class="epay-copy__input" type="text" readonly value="<?php echo esc_attr( $out_row['value'] ); ?>" />
-										<button type="button" class="epay-copy__btn" data-target="epay-td-outip" aria-label="<?php echo esc_attr__( 'Copy IP address to clipboard', 'resilient-gateway-for-epay-paycenter' ); ?>">
+										<button type="button" class="epay-copy__btn" data-target="epay-td-outip" aria-label="<?php echo esc_attr__( 'Copy the IP address', 'resilient-gateway-for-epay-paycenter' ); ?>">
 											<span class="dashicons dashicons-admin-page" aria-hidden="true"></span>
 											<span class="epay-copy__btn-label"><?php echo esc_html__( 'Copy', 'resilient-gateway-for-epay-paycenter' ); ?></span>
 										</button>
@@ -1862,13 +1862,13 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 							<details class="epay-techdata__notice epay-techdata__notice--cloudflare">
 								<summary class="epay-techdata__notice-heading">
 									<span class="dashicons dashicons-cloud" aria-hidden="true"></span>
-									<?php echo esc_html__( 'Cloudflare detected on this site', 'resilient-gateway-for-epay-paycenter' ); ?>
+									<?php echo esc_html__( 'This site uses Cloudflare', 'resilient-gateway-for-epay-paycenter' ); ?>
 								</summary>
 								<p>
-									<?php echo esc_html__( 'This store appears to be served through Cloudflare (a CF-Ray / CF-Connecting-IP header was detected on the current request). Requests from Paycenter to your Success / Failure / Backlink URLs therefore reach your site through Cloudflare edge IPs, not only from the web server address shown above. To avoid blocked callbacks, ask Euronet Merchant Services to whitelist the full Cloudflare IPv4 range in addition to your webserver IP.', 'resilient-gateway-for-epay-paycenter' ); ?>
+									<?php echo esc_html__( 'This shop appears to use Cloudflare, so ePay\'s messages reach it through Cloudflare\'s addresses. To stop them being blocked, ask Euronet Merchant Services to allow all Cloudflare IPv4 ranges as well as your server\'s IP.', 'resilient-gateway-for-epay-paycenter' ); ?>
 								</p>
 								<p>
-									<?php echo esc_html__( 'Contact the following addresses and request that the Cloudflare IPv4 ranges be added to your merchant record:', 'resilient-gateway-for-epay-paycenter' ); ?>
+									<?php echo esc_html__( 'Contact these addresses and ask them to add the Cloudflare IPv4 ranges to your account:', 'resilient-gateway-for-epay-paycenter' ); ?>
 								</p>
 								<ul class="epay-techdata__emails">
 									<li>
@@ -1885,7 +1885,7 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 									echo wp_kses_post(
 										sprintf(
 											/* translators: %s: link to Cloudflare's official IPv4 list. */
-											__( 'The authoritative Cloudflare IPv4 list is always published at %s and is updated by Cloudflare when their edge network changes.', 'resilient-gateway-for-epay-paycenter' ),
+											__( 'The official Cloudflare IPv4 list is at %s. Cloudflare updates it when its network changes.', 'resilient-gateway-for-epay-paycenter' ),
 											'<a href="' . esc_url( 'https://www.cloudflare.com/ips-v4/' ) . '" target="_blank" rel="noopener noreferrer">cloudflare.com/ips-v4</a>'
 										)
 									);
@@ -1905,17 +1905,17 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 									</label>
 									<div class="epay-copy epay-copy--block">
 										<textarea id="epay-td-cf-ipv4" class="epay-copy__textarea" readonly rows="6"><?php echo esc_textarea( implode( "\n", $cf_ranges ) ); ?></textarea>
-										<button type="button" class="epay-copy__btn" data-target="epay-td-cf-ipv4" aria-label="<?php echo esc_attr__( 'Copy Cloudflare IPv4 ranges to clipboard', 'resilient-gateway-for-epay-paycenter' ); ?>">
+										<button type="button" class="epay-copy__btn" data-target="epay-td-cf-ipv4" aria-label="<?php echo esc_attr__( 'Copy the Cloudflare ranges', 'resilient-gateway-for-epay-paycenter' ); ?>">
 											<span class="dashicons dashicons-admin-page" aria-hidden="true"></span>
 											<span class="epay-copy__btn-label"><?php echo esc_html__( 'Copy all ranges', 'resilient-gateway-for-epay-paycenter' ); ?></span>
 										</button>
 									</div>
 									<p class="epay-techdata__hint">
-										<?php echo esc_html__( 'Fetched from Cloudflare and cached for 12 hours. Copy these CIDRs into the email alongside your webserver IP.', 'resilient-gateway-for-epay-paycenter' ); ?>
+										<?php echo esc_html__( 'This list comes from Cloudflare and is kept for 12 hours. Copy it into your email together with your server\'s IP.', 'resilient-gateway-for-epay-paycenter' ); ?>
 									</p>
 								<?php else : ?>
 									<p class="epay-techdata__hint">
-										<?php echo esc_html__( 'The live Cloudflare IPv4 list could not be fetched from this server right now. Please copy it manually from the link above.', 'resilient-gateway-for-epay-paycenter' ); ?>
+										<?php echo esc_html__( 'The Cloudflare list could not be loaded right now. Copy it from the link above.', 'resilient-gateway-for-epay-paycenter' ); ?>
 									</p>
 								<?php endif; ?>
 							</details>
@@ -1944,14 +1944,14 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			/* translators: %s: verified ePay ChannelType (eCommerce or 3DSecure). */
 			$status_label = sprintf( __( 'Verified: %s', 'resilient-gateway-for-epay-paycenter' ), $channel );
 		} else {
-			$status_label = __( 'Not verified', 'resilient-gateway-for-epay-paycenter' );
+			$status_label = __( 'Not tested', 'resilient-gateway-for-epay-paycenter' );
 		}
 		?>
 		<section class="epay-card" aria-labelledby="epay-follow-up-title">
 			<div class="epay-card__header">
 				<span class="dashicons dashicons-update-alt" aria-hidden="true"></span>
 				<h3 id="epay-follow-up-title" class="epay-card__title">
-					<?php echo esc_html__( 'Missing-response recovery', 'resilient-gateway-for-epay-paycenter' ); ?>
+					<?php echo esc_html__( 'Missing payment results', 'resilient-gateway-for-epay-paycenter' ); ?>
 				</h3>
 				<span class="epay-card__subtitle" id="epay-follow-up-status">
 					<?php echo esc_html( $status_label ); ?>
@@ -1959,14 +1959,14 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			</div>
 			<div class="epay-card__body">
 				<p class="epay-techdata__notice">
-					<?php echo esc_html__( 'Use an ePay order that is already shown as successful in the AdminTool. The test tries eCommerce and then 3DSecure with AcquirerID GR014. It reads the bank result but does not change the order.', 'resilient-gateway-for-epay-paycenter' ); ?>
+					<?php echo esc_html__( 'Enter an ePay order that AdminTool shows as successful. The test only reads the bank\'s result. It does not change the order.', 'resilient-gateway-for-epay-paycenter' ); ?>
 				</p>
 				<div class="epay-waftest__controls epay-follow-up__controls">
 					<label for="epay-follow-up-order"><?php echo esc_html__( 'Successful order ID', 'resilient-gateway-for-epay-paycenter' ); ?></label>
 					<input id="epay-follow-up-order" type="number" min="1" inputmode="numeric" class="small-text" />
 					<button type="button" class="button" id="epay-follow-up-test">
 						<span class="dashicons dashicons-search" aria-hidden="true"></span>
-						<span><?php echo esc_html__( 'Verify follow-up channel', 'resilient-gateway-for-epay-paycenter' ); ?></span>
+						<span><?php echo esc_html__( 'Test payment checks', 'resilient-gateway-for-epay-paycenter' ); ?></span>
 					</button>
 				</div>
 				<div class="epay-waftest__result" id="epay-follow-up-result" role="status" aria-live="polite"></div>
@@ -1995,23 +1995,23 @@ class Epay_Paycenter_Gateway extends WC_Payment_Gateway {
 			<div class="epay-card__header">
 				<span class="dashicons dashicons-shield-alt" aria-hidden="true"></span>
 				<h3 id="epay-waftest-title" class="epay-card__title">
-					<?php echo esc_html__( 'Callback diagnostics', 'resilient-gateway-for-epay-paycenter' ); ?>
+					<?php echo esc_html__( 'Test for blocked results', 'resilient-gateway-for-epay-paycenter' ); ?>
 				</h3>
 				<span class="epay-card__subtitle">
-					<?php echo esc_html__( 'Detect host-WAF interception before going live', 'resilient-gateway-for-epay-paycenter' ); ?>
+					<?php echo esc_html__( 'Check that your server does not block ePay', 'resilient-gateway-for-epay-paycenter' ); ?>
 				</span>
 			</div>
 			<div class="epay-card__body">
 				<p class="epay-techdata__notice">
-					<?php echo esc_html__( 'Some shared-hosting firewalls (cPFence, ModSecurity / OWASP CRS, Imunify360, BitNinja, LiteSpeed WAF) can intercept the Paycenter failure callbacks because their payloads contain patterns (dash-only TransactionDateTime, Greek error text, empty HashKey on declined transactions) that look like attack signatures. The test below issues a realistic declined-transaction POST from this WordPress server to the plugin\'s own callback URL and reports whether it is blocked before it reaches PHP. No order is created or modified; the synthetic payload carries a WAFTEST- merchant reference that no order in the database can match.', 'resilient-gateway-for-epay-paycenter' ); ?>
+					<?php echo esc_html__( 'Some hosting firewalls block ePay\'s messages about failed payments because they look like attacks. This test sends a sample failed payment from this server to the shop and tells you whether it arrives. It does not create or change any order.', 'resilient-gateway-for-epay-paycenter' ); ?>
 				</p>
 				<p class="epay-techdata__hint">
-					<?php echo esc_html__( 'Scope: this exercises your local webserver / host WAF (ModSecurity, cPFence, Imunify360, BitNinja, LiteSpeed). CDN-level WAFs that sit in front of your origin (Cloudflare, Sucuri, Akamai) are not exercised by the loopback POST; their rules must be tested with an external probe.', 'resilient-gateway-for-epay-paycenter' ); ?>
+					<?php echo esc_html__( 'This tests only your server\'s own firewall. Services in front of it, such as Cloudflare, Sucuri or Akamai, must be tested from outside.', 'resilient-gateway-for-epay-paycenter' ); ?>
 				</p>
 				<div class="epay-waftest__controls">
 					<button type="button" class="button button-primary" id="epay-waftest-run">
 						<span class="dashicons dashicons-update" aria-hidden="true"></span>
-						<span class="epay-waftest__btn-label"><?php echo esc_html__( 'Test callback URL', 'resilient-gateway-for-epay-paycenter' ); ?></span>
+						<span class="epay-waftest__btn-label"><?php echo esc_html__( 'Run the test', 'resilient-gateway-for-epay-paycenter' ); ?></span>
 					</button>
 				</div>
 				<div class="epay-waftest__result" id="epay-waftest-result" role="status" aria-live="polite"></div>
