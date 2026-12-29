@@ -4,7 +4,7 @@ Tags: woocommerce, payment gateway, epay, iris, greece
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -292,6 +292,12 @@ Do not open a public issue. Use GitHub private vulnerability reporting:
 https://github.com/skamprogiannis/resilient-gateway-for-epay-paycenter/security/advisories/new
 
 == Changelog ==
+
+= 2.3.1 =
+
+* Use plain wording for staff messages, order notes, settings and the payment checks page, in English and Greek.
+* Stop asking staff to check a payment they have already marked as checked.
+* Return customers to the shop in the language of their order when TranslatePress is active. Translated payment messages need TranslatePress 3.4.5 or later.
 
 = 2.3.0 =
 

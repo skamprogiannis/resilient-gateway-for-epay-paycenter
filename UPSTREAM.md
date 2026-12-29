@@ -55,6 +55,10 @@ FOLLOW_UP failures and rechecks matching historical attempts. It preserves
 existing canonical payments while independently verifying those references,
 with bounded retries and staff review. These are maintained-fork changes.
 
+Release 2.3.1 (2026-12-29) simplifies staff wording, stops the order panel from
+asking for a check that staff have already completed, and returns customers in the
+language TranslatePress stored on their order.
+
 Release 2.3.0 (2026-12-29) explains unauthenticated payment failures to
 customers, retains their stated reason as unverified staff evidence, restructures
 the order panel and emails customers whose unpaid orders are cancelled

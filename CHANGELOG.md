@@ -3,7 +3,7 @@
 Notable changes to Resilient Gateway for ePay Paycenter are recorded here.
 Release artifacts and checksums belong in GitHub Releases.
 
-## Unreleased
+## 2.3.1 — 2026-12-29
 
 - Use plain wording for staff messages, order notes, settings and the payment
   checks page, in English and Greek. Customer messages, payment decisions and
