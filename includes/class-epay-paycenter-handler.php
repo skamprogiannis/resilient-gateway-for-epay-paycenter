@@ -298,7 +298,7 @@ class Epay_Paycenter_Handler {
 		if ( $order->is_paid() ) {
 			// A known reference is not authorization to disclose the order's bearer key.
 			if ( true !== $this->verify_nonsuccess_signature( $order, $params, $tran_ticket ) ) {
-				return wc_get_checkout_url();
+				return Epay_Paycenter_Order_Language::in( $order, 'wc_get_checkout_url' );
 			}
 			if ( $is_success ) {
 				Epay_Paycenter_Logger::info(
@@ -311,7 +311,7 @@ class Epay_Paycenter_Handler {
 			} else {
 				$this->record_recharge_attempt( $order, $params, $tran_ticket );
 			}
-			return $this->gateway->get_return_url( $order );
+			return $this->order_received_url( $order );
 		}
 
 		if ( ! $is_success ) {
@@ -333,7 +333,7 @@ class Epay_Paycenter_Handler {
 					}
 				}
 				Epay_Paycenter_Logger::error( 'Non-success callback could not be authenticated; order state left unchanged.', $context );
-				return Epay_Paycenter_Order_Notices::unconfirmed_return_url();
+				return Epay_Paycenter_Order_Notices::unconfirmed_return_url( $order );
 			}
 
 			$params = $this->sanitize_callback_params( $params );
@@ -361,7 +361,13 @@ class Epay_Paycenter_Handler {
 
 			// The browser's session may be absent on the cross-origin bank POST.
 			// Deliver once, on the subsequent order-key-authenticated GET.
-			Epay_Paycenter_Order_Notices::queue( $order_id, $messages['user_notice'], $notice_type );
+			$user_notice = Epay_Paycenter_Order_Language::in(
+				$order,
+				function () use ( $params ): string {
+					return $this->describe_failure( $params )['user_notice'];
+				}
+			);
+			Epay_Paycenter_Order_Notices::queue( $order_id, $user_notice, $notice_type );
 
 			// Handler completion does not prove the browser displayed its destination.
 			Epay_Paycenter_Logger::info(
@@ -390,9 +396,9 @@ class Epay_Paycenter_Handler {
 			// refunds on IRIS transactions (ResponseCode 9167). Send those to
 			// the order-received page, which states the order is on hold.
 			if ( $is_pending ) {
-				return $this->gateway->get_return_url( $order );
+				return $this->order_received_url( $order );
 			} else {
-				return $order->get_checkout_payment_url();
+				return Epay_Paycenter_Order_Language::in( $order, array( $order, 'get_checkout_payment_url' ) );
 			}
 		}
 
@@ -409,7 +415,7 @@ class Epay_Paycenter_Handler {
 					'claimed_reference' => $claimed_reference,
 				)
 			);
-			return wc_get_checkout_url();
+			return Epay_Paycenter_Order_Language::in( $order, 'wc_get_checkout_url' );
 		}
 
 		$verify_fields = $this->build_hash_verify_fields( $tran_ticket, $params );
@@ -422,7 +428,7 @@ class Epay_Paycenter_Handler {
 					'claimed_reference' => $claimed_reference,
 				)
 			);
-			return wc_get_checkout_url();
+			return Epay_Paycenter_Order_Language::in( $order, 'wc_get_checkout_url' );
 		}
 
 		$params = $this->sanitize_callback_params( $params );
@@ -505,13 +511,27 @@ class Epay_Paycenter_Handler {
 					'reference' => $received_reference,
 				)
 			);
-			return $this->gateway->get_return_url( $order );
+			return $this->order_received_url( $order );
 		}
 
 		WC()->cart->empty_cart();
 		Epay_Paycenter_Diagnostics::record( 'callback_completed', $order_id, $received_reference, array( 'order_status' => $order->get_status() ) );
 
-		return $this->gateway->get_return_url( $order );
+		return $this->order_received_url( $order );
+	}
+
+	/**
+	 * Address of the order's thank-you page in the customer's language.
+	 *
+	 * @param WC_Order $order Order that was returned.
+	 */
+	private function order_received_url( WC_Order $order ): string {
+		return Epay_Paycenter_Order_Language::in(
+			$order,
+			function () use ( $order ): string {
+				return $this->gateway->get_return_url( $order );
+			}
+		);
 	}
 
 	/**
@@ -656,7 +676,12 @@ class Epay_Paycenter_Handler {
 
 		Epay_Paycenter_Order_Notices::queue(
 			$order->get_id(),
-			__( 'This order has already been paid. Your new payment attempt was not processed and no additional charge was made.', 'resilient-gateway-for-epay-paycenter' ),
+			Epay_Paycenter_Order_Language::in(
+				$order,
+				static function (): string {
+					return __( 'This order has already been paid. Your new payment attempt was not processed and no additional charge was made.', 'resilient-gateway-for-epay-paycenter' );
+				}
+			),
 			'notice'
 		);
 
@@ -734,7 +759,12 @@ class Epay_Paycenter_Handler {
 		}
 		Epay_Paycenter_Diagnostics::record( 'customer_cancelled', $order_id, $cancelled_reference, array( 'order_status' => $order->get_status() ) );
 
-		$cancel_notice = __( 'You cancelled the payment process. If your bank shows a charge, contact us before paying again.', 'resilient-gateway-for-epay-paycenter' );
+		$cancel_notice = Epay_Paycenter_Order_Language::in(
+			$order,
+			static function (): string {
+				return __( 'You cancelled the payment process. If your bank shows a charge, contact us before paying again.', 'resilient-gateway-for-epay-paycenter' );
+			}
+		);
 		Epay_Paycenter_Order_Notices::queue( $order_id, $cancel_notice, 'notice' );
 		return Epay_Paycenter_Order_Notices::checkout_return_url( $order );
 	}

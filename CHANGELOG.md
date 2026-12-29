@@ -9,6 +9,11 @@ Release artifacts and checksums belong in GitHub Releases.
   checks page, in English and Greek. Customer messages, payment decisions and
   saved settings are unchanged.
 - Stop asking staff to check a payment they have already marked as checked.
+- Return customers to the shop in the language of their order when TranslatePress
+  is active. Paycenter's return address carries no language, so customers who
+  ordered in a second language came back to the default one after a payment,
+  decline or cancellation. Payment messages use the order's language too, which
+  needs TranslatePress 3.4.5 or later.
 
 ## 2.3.0 — 2026-12-29
 

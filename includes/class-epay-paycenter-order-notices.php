@@ -32,7 +32,7 @@ final class Epay_Paycenter_Order_Notices {
 				'epay_return' => $order->get_id(),
 				'key'         => $order->get_order_key(),
 			),
-			wc_get_checkout_url()
+			Epay_Paycenter_Order_Language::in( $order, 'wc_get_checkout_url' )
 		);
 	}
 
@@ -78,9 +78,11 @@ final class Epay_Paycenter_Order_Notices {
 	 * Return an unauthenticated failure without exposing its order or key.
 	 *
 	 * The flag selects fixed guidance only, so a forged link reveals nothing.
+	 *
+	 * @param WC_Order $order Order whose language the customer used.
 	 */
-	public static function unconfirmed_return_url(): string {
-		return add_query_arg( 'epay_unconfirmed', '1', wc_get_checkout_url() );
+	public static function unconfirmed_return_url( WC_Order $order ): string {
+		return add_query_arg( 'epay_unconfirmed', '1', Epay_Paycenter_Order_Language::in( $order, 'wc_get_checkout_url' ) );
 	}
 
 	/** Explain an unconfirmed payment on the page the customer returns to. */

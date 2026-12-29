@@ -308,6 +308,7 @@ final class Epay_Paycenter_Plugin {
 		$files = array(
 			'class-epay-paycenter-credentials.php',
 			'class-epay-paycenter-credential-notice.php',
+			'class-epay-paycenter-order-language.php',
 			'class-epay-paycenter-order-notices.php',
 			'class-epay-paycenter-order-lock.php',
 			'class-epay-paycenter-review.php',

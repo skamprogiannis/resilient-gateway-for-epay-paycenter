@@ -778,6 +778,59 @@ for (const layout of ['classic', 'blocks']) {
   }
 }
 
+for (const [language, prefix, cancelled] of [
+  ['en_US', '/en', 'You cancelled the payment process.'],
+  ['el', '', 'Ακυρώσατε'],
+  [undefined, '', 'Ακυρώσατε'],
+]) {
+  test(`@callback @locale returns customers in the order language ${language || 'when none is stored'}`, async ({ request }) => {
+    // Paycenter's return address has no language, so the site answers in Greek by default.
+    const headers = { 'X-Epay-Test-Translation': 'translatepress', 'X-Epay-Test-Locale': 'el' };
+    const start = async () => {
+      const order = await createOrder(request, { language });
+      return { order, attempt: await issueAttempt(request, order) };
+    };
+    const returned = async (order, attempt, overrides) => {
+      const response = await request.post(CANONICAL_CALLBACK, {
+        form: callbackPayload(order.order_id, attempt.MerchantReference, overrides), maxRedirects: 0, headers,
+      });
+      expect(response.status()).toBe(302);
+      return new URL(response.headers().location);
+    };
+    const failure = { ResultCode: '981', ResponseCode: '', StatusFlag: '', HashKey: '' };
+
+    const unsigned = await start();
+    const unconfirmed = await returned(unsigned.order, unsigned.attempt, failure);
+    expect(unconfirmed.pathname + unconfirmed.search).toBe(`${prefix}/checkout/?epay_unconfirmed=1`);
+
+    const forged = await returned(unsigned.order, unsigned.attempt, { HashKey: 'F'.repeat(64) });
+    expect(forged.pathname + forged.search).toBe(`${prefix}/checkout/`);
+
+    const signed = await start();
+    const declineUrl = await returned(signed.order, signed.attempt, { ResultCode: '0', ResponseCode: '05', StatusFlag: 'Failure' });
+    expect(declineUrl.pathname).toBe(`${prefix}/checkout/order-pay/${signed.order.order_id}/`);
+    const declineNotice = (await readOrder(request, signed.order.order_id)).notice;
+    if (prefix) expect(declineNotice).not.toMatch(/[Α-Ωα-ω]/);
+    else expect(declineNotice).toMatch(/[Α-Ωα-ω]/);
+
+    const paid = await start();
+    const paidUrl = await returned(paid.order, paid.attempt, {});
+    expect(paidUrl.pathname).toBe(`${prefix}/checkout/order-received/${paid.order.order_id}/`);
+    expect((await readOrder(request, paid.order.order_id)).status).toBe('processing');
+
+    const abandoned = await start();
+    const cancel = new URLSearchParams(abandoned.attempt.ParamBackLink.replace(/^[^?]*\?/, ''));
+    const response = await request.get(`/?${cancel}`, { maxRedirects: 0, headers });
+    expect(response.status()).toBe(302);
+    const cancelUrl = new URL(response.headers().location);
+    expect(cancelUrl.pathname).toBe(`${prefix}/checkout/`);
+    expect(cancelUrl.searchParams.get('epay_return')).toBe(String(abandoned.order.order_id));
+    const cancelledOrder = await readOrder(request, abandoned.order.order_id);
+    expect(cancelledOrder.notice).toContain(cancelled);
+    expect(cancelledOrder.status).toBe('cancelled');
+  });
+}
+
 test('@callback @unsigned-failure @review the order panel keeps an unsigned reason apart from verified evidence', async ({ page, request }) => {
   const order = await createOrder(request);
   const attempt = await issueAttempt(request, order);

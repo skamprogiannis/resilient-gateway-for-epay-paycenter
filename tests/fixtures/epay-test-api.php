@@ -26,6 +26,38 @@ add_filter(
 	}
 );
 
+/**
+ * Mimic TranslatePress's language helpers, with its Greek site and English under /en/.
+ * They exist only for requests that ask, so other tests cover shops without it.
+ */
+function epay_test_mimic_translatepress() {
+	if ( ! epay_test_test_request_allowed() || 'translatepress' !== ( $_SERVER['HTTP_X_EPAY_TEST_TRANSLATION'] ?? '' ) ) {
+		return;
+	}
+	$GLOBALS['epay_test_language'] = 'el';
+
+	function trp_switch_language( $language ) {
+		$GLOBALS['epay_test_language'] = $language;
+		return switch_to_locale( $language );
+	}
+
+	function trp_restore_language() {
+		$GLOBALS['epay_test_language'] = 'el';
+		restore_previous_locale();
+	}
+
+	add_filter(
+		'home_url',
+		static function ( $url ) {
+			return 'en_US' === $GLOBALS['epay_test_language']
+				? preg_replace( '#^(https?://[^/]+)/#', '$1/en/', $url )
+				: $url;
+		}
+	);
+}
+// The request guard lives in a fixture that loads after this one.
+add_action( 'muplugins_loaded', 'epay_test_mimic_translatepress' );
+
 function epay_test_locale() {
 	return array(
 		'locale'       => determine_locale(),
@@ -189,6 +221,7 @@ function epay_test_describe_order( $order ) {
 		'order_id'          => $order->get_id(),
 		'status'            => $order->get_status(),
 		'payment_method'    => $order->get_payment_method(),
+		'notice'            => (string) ( get_transient( 'epay_paycenter_notice_' . $order->get_id() )['message'] ?? '' ),
 		'effects'           => array(
 			'stock_reductions' => (int) $order->get_meta( '_epay_test_stock_reductions', true ),
 			'email_renders'    => (int) $order->get_meta( '_epay_test_email_renders', true ),
@@ -291,6 +324,9 @@ function epay_test_create_order( $request ) {
 	$order->add_item( $shipping );
 	$order->set_payment_method( 'epay_paycenter' );
 	$order->set_payment_method_title( 'ePay Paycenter' );
+	if ( $request->get_param( 'language' ) ) {
+		$order->update_meta_data( 'trp_language', sanitize_text_field( $request->get_param( 'language' ) ) );
+	}
 	do_action( 'epay_test_order_created', $order, $request );
 	$order->calculate_totals();
 	$order->set_status( 'pending' );
