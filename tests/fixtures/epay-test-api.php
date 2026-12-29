@@ -221,7 +221,6 @@ function epay_test_describe_order( $order ) {
 		'order_id'          => $order->get_id(),
 		'status'            => $order->get_status(),
 		'payment_method'    => $order->get_payment_method(),
-		'notice'            => (string) ( get_transient( 'epay_paycenter_notice_' . $order->get_id() )['message'] ?? '' ),
 		'effects'           => array(
 			'stock_reductions' => (int) $order->get_meta( '_epay_test_stock_reductions', true ),
 			'email_renders'    => (int) $order->get_meta( '_epay_test_email_renders', true ),
@@ -344,6 +343,11 @@ function epay_test_read_order( $request ) {
 	return $order instanceof WC_Order
 		? epay_test_describe_order( $order )
 		: new WP_Error( 'epay_test_order_not_found', 'Order not found.', array( 'status' => 404 ) );
+}
+
+/** Read the customer notice without delivering it. */
+function epay_test_queued_notice( $request ) {
+	return (string) ( get_transient( 'epay_paycenter_notice_' . (int) $request['id'] )['message'] ?? '' );
 }
 
 /** Exercise the gateway's existing-order payment entrypoint before a new receipt. */
@@ -1063,6 +1067,7 @@ add_action(
 		register_rest_route( 'epay-test/v1', '/health', array( 'methods' => 'GET', 'permission_callback' => $permission, 'callback' => 'epay_test_health' ) );
 		register_rest_route( 'epay-test/v1', '/locale', array( 'methods' => 'GET', 'permission_callback' => $permission, 'callback' => 'epay_test_locale' ) );
 		register_rest_route( 'epay-test/v1', '/order/(?P<id>\d+)', array( 'methods' => 'GET', 'permission_callback' => $permission, 'callback' => 'epay_test_read_order' ) );
+		register_rest_route( 'epay-test/v1', '/queued-notice/(?P<id>\d+)', array( 'methods' => 'GET', 'permission_callback' => $permission, 'callback' => 'epay_test_queued_notice' ) );
 		register_rest_route( 'epay-test/v1', '/create-order', array( 'methods' => 'POST', 'permission_callback' => $permission, 'callback' => 'epay_test_create_order' ) );
 		register_rest_route( 'epay-test/v1', '/cancel-unpaid/(?P<id>\d+)', array( 'methods' => 'POST', 'permission_callback' => $permission, 'callback' => 'epay_test_cancel_unpaid_order' ) );
 		register_rest_route( 'epay-test/v1', '/fake-epay-result', array( 'methods' => 'POST', 'permission_callback' => $permission, 'callback' => 'epay_test_set_fake_result' ) );

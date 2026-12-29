@@ -106,6 +106,12 @@ async function readOrder(request, orderId) {
   return response.json();
 }
 
+async function queuedNotice(request, orderId) {
+  const response = await request.get(`/wp-json/epay-test/v1/queued-notice/${orderId}`);
+  expect(response.ok(), await response.text()).toBeTruthy();
+  return response.json();
+}
+
 async function loginAsLocalAdmin(page) {
   // Use real WordPress authentication without racing the login page's delayed autofocus.
   await page.request.get('/wp-login.php');
@@ -809,7 +815,7 @@ for (const [language, prefix, cancelled] of [
     const signed = await start();
     const declineUrl = await returned(signed.order, signed.attempt, { ResultCode: '0', ResponseCode: '05', StatusFlag: 'Failure' });
     expect(declineUrl.pathname).toBe(`${prefix}/checkout/order-pay/${signed.order.order_id}/`);
-    const declineNotice = (await readOrder(request, signed.order.order_id)).notice;
+    const declineNotice = await queuedNotice(request, signed.order.order_id);
     if (prefix) expect(declineNotice).not.toMatch(/[Α-Ωα-ω]/);
     else expect(declineNotice).toMatch(/[Α-Ωα-ω]/);
 
@@ -825,9 +831,8 @@ for (const [language, prefix, cancelled] of [
     const cancelUrl = new URL(response.headers().location);
     expect(cancelUrl.pathname).toBe(`${prefix}/checkout/`);
     expect(cancelUrl.searchParams.get('epay_return')).toBe(String(abandoned.order.order_id));
-    const cancelledOrder = await readOrder(request, abandoned.order.order_id);
-    expect(cancelledOrder.notice).toContain(cancelled);
-    expect(cancelledOrder.status).toBe('cancelled');
+    expect(await queuedNotice(request, abandoned.order.order_id)).toContain(cancelled);
+    expect((await readOrder(request, abandoned.order.order_id)).status).toBe('cancelled');
   });
 }
 
@@ -903,7 +908,7 @@ test('@callback @order-outcome @review signed results outrank a later unsigned m
   const claim = await issueAttempt(request, unclear);
   await sendCallback(request, CANONICAL_CALLBACK, callbackPayload(unclear.order_id, claim.MerchantReference, { StatusFlag: 'Pending', ResultCode: '0', ResponseCode: '', HashKey: '' }));
   await open(unclear);
-  await expect(outcome).toContainText('unverified message received');
+  await expect(outcome).toContainText('message could not be verified');
 });
 
 test('@callback invalid signed decline leaves order and ticket pending', async ({ request }) => {
@@ -1265,7 +1270,7 @@ test('@attempt credential outage warning is raised by code 100 and cleared by a 
     const raised = await setFixture(request, 'credential-notice', {});
     expect(raised.active).toBe(true);
     expect(raised.notice).toContain('ePay Paycenter: payments are failing');
-    expect(raised.notice).toContain('ResultCode 100');
+    expect(raised.notice).toContain('code 100');
 
     await setFixture(request, 'fake-epay-result', { result_code: '0' });
     const recoveredOrder = await createOrder(request);
@@ -1824,7 +1829,7 @@ test('@followup @incomplete-failure @review incomplete results exhaust bounded c
   expect(exhausted.status).not.toBe('failed');
   await page.goto(REVIEW_PAGE);
   const row = page.locator('.epay-review-row').filter({ hasText: attempt.MerchantReference });
-  await expect(row).toContainText('No final bank result');
+  await expect(row).toContainText('No result from the bank');
   await row.getByRole('button', { name: 'Mark as checked', exact: true }).click();
   await expect(row).toHaveCount(0);
   const report = await (await request.get('/wp-json/epay-test/v1/review-cases')).json();
@@ -1839,7 +1844,7 @@ test('@followup @incomplete-failure @review incomplete results exhaust bounded c
   const after = await (await request.get('/wp-json/epay-test/v1/review-cases')).json();
   expect(Object.values(after.items).find(item => item.reference === attempt.MerchantReference)).toEqual(acknowledgement);
   await page.goto(`${REVIEW_PAGE}&review_group=reviewed`);
-  await expect(row).toContainText('Reviewed (UTC)');
+  await expect(row).toContainText('Checked (UTC)');
 });
 
 test('@followup @incomplete-failure @payment-race a sibling callback preserves the marked target and canonical payment', async ({ request }) => {
@@ -2207,7 +2212,7 @@ test('@review @order-evidence order panel preserves retry references and links o
   // A newer attempt without a result must not make the paid order look unpaid.
   await expect(panel.locator('.epay-attempt').first()).toContainText('Order marked as paid');
   const paid = panel.locator('.epay-attempt').filter({ hasText: earlier.MerchantReference });
-  await expect(paid).toContainText('Recorded paid reference');
+  await expect(paid).toContainText('This is the payment recorded for this order.');
   await expect(paid.getByRole('link', { name: 'View transaction', exact: true })).toHaveAttribute('href', `https://paycenter.piraeusbank.gr/AdminTool/AdminToolDetails.aspx?id=2&mid=-1&ias=1&tid=9${order.order_id}&aa=1`);
   await expect(panel.locator('form, button[type="submit"]')).toHaveCount(0);
   await expect(panel).not.toContainText(fakeTicket(earlier.MerchantReference));
@@ -2438,7 +2443,7 @@ test('@review @native-reviews orders link to a dedicated review page without a g
   await loginAsLocalAdmin(page);
   await page.goto('/wp-admin/edit.php?post_type=shop_order');
   await expect(page.locator('.notice.epay-paycenter-review')).toHaveCount(0);
-  await page.locator('.subsubsub').getByRole('link', { name: 'ePay reviews (1)' }).click();
+  await page.locator('.subsubsub').getByRole('link', { name: /ePay checks \(1\)/ }).click();
   await expect(page.getByRole('heading', { name: 'ePay checks', exact: true })).toBeVisible();
   const row = page.locator('.epay-review-row').filter({ hasText: attempt.MerchantReference });
   await expect(row).toContainText('Historical checks');
@@ -2481,7 +2486,7 @@ test('@review staff can individually acknowledge a missing paid order without ch
   await expect(page.locator('.epay-review-row').filter({ hasText: monitoredAttempt.MerchantReference })).toContainText('No result from the bank');
   await expect(page.locator('.epay-review-row').filter({ hasText: oldAttempt.MerchantReference })).toContainText('Historical checks');
   const paidRow = review.locator('.epay-review-row').filter({ hasText: paidAttempt.MerchantReference });
-  await expect(paidRow).toContainText('Bank confirmed payment, but the order is missing');
+  await expect(paidRow).toContainText('The bank confirmed this payment, but the order is missing');
   await expect(paidRow.locator('input[type="checkbox"]')).toHaveCount(0);
   const reviewKey = await paidRow.locator('[name="review_key"]').getAttribute('value');
   const nonce = await page.locator('.epay-review-form [name="_wpnonce"]').inputValue();
@@ -2502,7 +2507,7 @@ test('@review staff can individually acknowledge a missing paid order without ch
   expect(missingState.order).toBeNull();
   expect(missingState.ticket_statuses).toEqual({ [paidAttempt.MerchantReference]: 'succeeded' });
   await page.goto(`${REVIEW_PAGE}&review_group=reviewed`);
-  await expect(paidRow).toContainText('Reviewed (UTC)');
+  await expect(paidRow).toContainText('Checked (UTC)');
   await page.goto(GATEWAY_SETTINGS);
   await expect(review).toContainText('No automatic check has finished yet.');
   await expect(review.locator('.epay-review-row')).toHaveCount(0);
@@ -2526,7 +2531,7 @@ test('@review @recovery-status distinguishes queued attempts and channel verific
   await expect(review).toContainText('No automatic check has finished yet.');
   await setFixture(request, 'follow-up/worker', {});
   await page.reload();
-  await expect(review).toContainText('Last recovery run:');
+  await expect(review).toContainText('Last automatic check:');
   await expect(review).toContainText('Finished with no reported errors.');
   await expect(review).not.toContainText('No automatic check has finished yet.');
   expect(await readOrder(request, order.order_id)).toEqual(before);
@@ -2541,17 +2546,17 @@ test('@review @recovery-faults reports delayed and failed checks without a false
   await loginAsLocalAdmin(page);
   await page.goto(REVIEW_PAGE);
   const review = page.locator('.epay-paycenter-review');
-  await expect(review).toContainText('Automatic checks are more than 15 minutes behind.');
+  await expect(review).toContainText('Automatic checks are more than 15 minutes late.');
   await setFixture(request, 'fake-follow-up', { scenario: 'transport_error', channel: 'eCommerce' });
   await setFixture(request, 'follow-up/worker', {});
   await page.reload();
-  await expect(review).toContainText('Completed with errors.');
+  await expect(review).toContainText('Finished with errors.');
   await expect(review).toContainText('Waiting for the bank: 1 payment attempt');
   for (const [scenario, expected] of [
-    ['missing-schedule', 'No recovery run is scheduled.'],
+    ['missing-schedule', 'No automatic check is planned.'],
     ['disabled', 'Automatic checks: Off'],
     ['changed-credentials', 'Automatic checks: Test needed'],
-    ['queue-error', 'Pending-check status is unavailable.'],
+    ['queue-error', 'The payments waiting for a result could not be loaded.'],
     ['report-error', 'The payments to check could not be loaded.'],
     ['worker-status-error', 'The payments to check could not be loaded.'],
   ]) {
@@ -2579,7 +2584,7 @@ test('@review @review-technical a failed attempt read becomes a technical check 
   await page.goto(REVIEW_PAGE);
   const review = page.locator('.epay-paycenter-review');
   await expect(review).toContainText('Technical problems (1)');
-  await expect(review).toContainText('Completed with errors.');
+  await expect(review).toContainText('Finished with errors.');
   await expect(review).toContainText('Paid, but needs attention (0)');
   expect(await readOrder(request, order.order_id)).toEqual(before);
 });
@@ -2666,7 +2671,7 @@ test('@review @review-resolved final bank evidence retires unconfirmed and settl
   await setFixture(request, 'follow-up/fail-next-payment-complete', {});
   await setFixture(request, `follow-up/run/${retry.order_id}`, {});
   await page.reload();
-  await expect(review).toContainText('Bank confirmed payment, but the order update failed.');
+  await expect(review).toContainText('The bank confirmed this payment, but the order was not updated.');
   await setFixture(request, `follow-up/run/${retry.order_id}`, {});
   await page.reload();
   await expect(review).not.toContainText(retryAttempt.MerchantReference);
